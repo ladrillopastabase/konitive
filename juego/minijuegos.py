@@ -1,4 +1,4 @@
-"""Generadores de los ocho minijuegos de entrenamiento de Konitive.
+"""Generadores de los nueve minijuegos de entrenamiento de Konitive.
 
 El host genera aquí cada estímulo y guarda la respuesta correcta. El celular
 solo recibe lo que debe mostrar y devuelve una respuesta identificada con el
@@ -25,6 +25,7 @@ JUEGOS_MINI = (
     "memoria",
     "vuelto",
     "silabas",
+    "gente",
     "ppt",
 )
 
@@ -38,6 +39,7 @@ RONDAS_MINI = {
     "memoria": 6,
     "vuelto": 10,
     "silabas": 10,
+    "gente": 8,
     "ppt": 10,
 }
 
@@ -400,7 +402,55 @@ def generar_silabas(ronda: int, frase_anterior: str | None = None) -> dict:
 
 
 # --------------------------------------------------------------------------
-# 8. Piedra, papel o tijera
+# 8. Contar gente
+# --------------------------------------------------------------------------
+# (oleadas, máximo que entra o sale por oleada, segundos por oleada) según el
+# tramo de dificultad: más oleadas, más gente a la vez y más rápido.
+TABLA_GENTE = (
+    (3, 2, 1.8),
+    (4, 2, 1.6),
+    (5, 3, 1.4),
+    (6, 3, 1.2),
+)
+GENTE_INTRO = 1.0  # se ven los de partida antes de que caiga la casa
+GENTE_CAIDA = 0.6  # lo que tarda en caer la casa
+GENTE_MAXIMO = 12  # nunca hay más dentro: el informe los dibuja en fila
+
+
+def generar_gente(ronda: int) -> dict:
+    """Parten 2 o 3 personas; cae una casa y en cada oleada entran y salen."""
+    oleadas_n, maximo, paso = TABLA_GENTE[min((ronda - 1) // 2, len(TABLA_GENTE) - 1)]
+    inicial = random.randint(2, 3)
+    dentro = inicial
+    oleadas = []
+    for _ in range(oleadas_n):
+        # Solo sale quien ya estaba dentro antes de la oleada.
+        salen = random.randint(0, min(maximo, dentro))
+        entran = random.randint(0, min(maximo, GENTE_MAXIMO - dentro + salen))
+        if entran == salen == 0:
+            # Nunca una oleada vacía; con la casa llena, alguien sale.
+            if dentro < GENTE_MAXIMO:
+                entran = 1
+            else:
+                salen = 1
+        oleadas.append({"entran": entran, "salen": salen})
+        dentro += entran - salen
+    return {
+        "inicial": inicial,
+        "oleadas": oleadas,
+        "intro": GENTE_INTRO,
+        "caida": GENTE_CAIDA,
+        "paso": paso,
+        # Tiempo que dura la animación entera, más un respiro al final.
+        "segundos": round(GENTE_INTRO + GENTE_CAIDA + oleadas_n * paso + 0.4, 2),
+        "total": dentro,
+        "dificultad": "FÁCIL" if ronda <= 3 else ("MEDIA" if ronda <= 6 else "DIFÍCIL"),
+        "ronda": ronda,
+    }
+
+
+# --------------------------------------------------------------------------
+# 9. Piedra, papel o tijera
 # --------------------------------------------------------------------------
 def mana_para(rival: str, objetivo: str) -> str:
     """Mano que gana o pierde contra la del rival según la consigna."""
@@ -438,6 +488,8 @@ def generar(ronda: int, juego: str, anterior=None) -> dict:
         return generar_vuelto(ronda)
     if juego == "silabas":
         return generar_silabas(ronda, anterior)
+    if juego == "gente":
+        return generar_gente(ronda)
     if juego == "ppt":
         return generar_ppt(ronda)
     raise ValueError(f"Minijuego desconocido: {juego}")

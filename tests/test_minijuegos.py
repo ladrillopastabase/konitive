@@ -1,4 +1,4 @@
-"""Pruebas de integración de los ocho minijuegos de Konitive.
+"""Pruebas de integración de los nueve minijuegos de Konitive.
 
 Se juega cada prueba en INDIVIDUAL respondiendo siempre bien (así se comprueba
 el cálculo dla puntuación y la precisión) y se hace una FIESTA con dos mandos
@@ -97,6 +97,10 @@ def diferencia_reloj(reloj1: list, reloj2: list) -> str:
     return f"{minutos // 60:02d}{minutos % 60:02d}"
 
 
+def total_gente(show: dict) -> int:
+    return show["inicial"] + sum(o["entran"] - o["salen"] for o in show["oleadas"])
+
+
 def monto(texto: str) -> int:
     return int(texto.replace("$", "").replace(".", ""))
 
@@ -147,6 +151,10 @@ async def responder(cliente, juego: str, show: dict, write: dict, posiciones: di
         assert not show or frase == show["frase"], (write, show)
         await cliente.enviar(
             {"type": "silabas_answer", "ronda": ronda, "respuesta": TOTALES_SILABAS[frase]}
+        )
+    elif juego == "gente":
+        await cliente.enviar(
+            {"type": "gente_answer", "ronda": ronda, "respuesta": total_gente(show)}
         )
     elif juego == "ppt":
         await cliente.enviar(
@@ -429,7 +437,7 @@ async def main() -> None:
     await jugar_lista_fiesta()
     await asyncio.sleep(0.1)
     assert not servidor.salas, f"Quedaron salas abiertas: {list(servidor.salas)}"
-    print("\nOK - Ocho minijuegos correctos en individual y fiesta")
+    print("\nOK - Nueve minijuegos correctos en individual y fiesta")
 
 
 if __name__ == "__main__":

@@ -17,14 +17,14 @@ No hay un único público asignado; ambos usos son parte del producto.
 
 ## Product Purpose
 
-Juego de entrenamiento cerebral inspirado en los minijuegos del Dr. Kawashima. Reúne 13 pruebas de atención, memoria, escritura y cálculo. El éxito es completar las pruebas elegidas y ver el propio progreso: resumen final con la puntuación de cada prueba en INDIVIDUAL, podio acumulado entre juegos y podio final en FIESTA.
+Juego de entrenamiento cerebral inspirado en los minijuegos del Dr. Kawashima. Reúne 14 pruebas de atención, memoria, escritura y cálculo. El éxito es completar las pruebas elegidas y ver el propio progreso: resumen final con la puntuación de cada prueba en INDIVIDUAL, podio acumulado entre juegos y podio final en FIESTA.
 
 ## Positioning
 
 El usuario confirmó que la identidad está en la combinación de tres mecanismos, no en uno solo:
 
 - **FIESTA de pantalla y mandos**: el servidor nunca envía secretos ni respuestas correctas a los celulares; hay que mirar la pantalla para jugar. La pantalla no puntúa.
-- **Las 13 pruebas en un solo lugar**: clásicos y minijuegos comparten selección, puntuación y resumen.
+- **Las 14 pruebas en un solo lugar**: clásicos y minijuegos comparten selección, puntuación y resumen.
 - **Escritura a mano reconocida localmente**: modelos incluidos en el repositorio, sin descargas ni servicios externos.
 
 ## Operating Context
@@ -36,10 +36,10 @@ El usuario confirmó que la identidad está en la combinación de tres mecanismo
 
 ## Capabilities and Constraints
 
-- Modos: duelo **ABRIR SALA / UNIRSE** (PÁJAROS y PALABRAS, mejor de 3 victorias por juego), **INDIVIDUAL** (de 1 a 13 pruebas en orden fijo con informe final) y **FIESTA** (los 13 juegos, podio entre juegos y podio final).
+- Modos: duelo **ABRIR SALA / UNIRSE** (PÁJAROS y PALABRAS, mejor de 3 victorias por juego), **INDIVIDUAL** (de 1 a 14 pruebas en orden fijo con informe final) y **FIESTA** (los 14 juegos, podio entre juegos y podio final).
 - Juegos clásicos: **PÁJAROS**, **PALABRAS**, **CAJAS** (tanda de 10 rondas) y **OPERACIONES** (tanda de 10 rondas).
 - Nueve minijuegos: **STROOP**, **TRIÁNGULOS**, **RELOJES**, **MENOR A MAYOR**, **MEMORIA**, **DAR VUELTO**, **SÍLABAS**, **RASTREO DE HÁMSTERS** y **PIEDRA · PAPEL · TIJERA**.
-- Puntuación de las 13 pruebas: puntuación = `tiempo total + 5 s por error`, en segundos y menor es mejor; cada intento fallido cuenta, y sin respuesta se suma el límite de tiempo y un error. Es el único número de resultados e informes, también en el podio, que ordena de menor a mayor; no hay escala 0–1000, base, bonus ni multiplicadores. El desglose muestra `tiempo / errores / puntuacion`.
+- Puntuación de las 14 pruebas: puntuación = `tiempo total + 5 s por error`, en segundos y menor es mejor; cada intento fallido cuenta, y sin respuesta se suma el límite de tiempo y un error. Es el único número de resultados e informes, también en el podio, que ordena de menor a mayor; no hay escala 0–1000, base, bonus ni multiplicadores. El desglose muestra `tiempo / errores / puntuacion`.
 - En FIESTA la pantalla no entra al podio. No se envían a los mandos las aves, la palabra, la pila de cajas, el enunciado de la operación, la grilla de MEMORIA ni ninguna respuesta correcta. El informe de cada ronda se muestra solo en la pantalla; el mando solo espera la siguiente.
 - Si un mando se desconecta, la partida sigue; si se desconecta la pantalla, la partida se cancela.
 - Reconocedores EMNIST (26 letras) y MNIST (10 dígitos) incluidos en `juego/modelos/`. No requieren descarga.
@@ -64,7 +64,7 @@ El usuario confirmó que la identidad está en la combinación de tres mecanismo
 ## Product Principles
 
 - Lo que hay que memorizar vive solo en la pantalla: los mandos reciben controles y pistas, nunca secretos ni respuestas.
-- Un mismo conjunto de 13 pruebas sirve para la rutina individual y para la fiesta; la mecánica de cada prueba no cambia entre modos.
+- Un mismo conjunto de 14 pruebas sirve para la rutina individual y para la fiesta; la mecánica de cada prueba no cambia entre modos.
 - La generación de estímulos y el reconocimiento ocurren en el servidor o localmente, sin servicios externos ni descargas.
 - Debe funcionar bien en celulares pequeños y equipos con pocos recursos, y mantenerse en español.
 - El cuidado visual y los componentes reutilizables y escalables son requisitos del producto.

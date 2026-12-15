@@ -75,6 +75,11 @@ CATALOGO: tuple[dict, ...] = (
         "dificultades": DIFICULTADES + ("experto",),
     },
     {
+        "id": "gente",
+        "nombre": "CONTAR GENTE",
+        "descripcion": "Cuenta quién entra y quién sale de la casa y di cuántos quedan dentro: entrenas la atención sostenida de Conita.",
+    },
+    {
         "id": "ppt",
         "nombre": "PIEDRA · PAPEL · TIJERA",
         "descripcion": "Lee la consigna y elige una mano que gane o pierda a propósito: entrenas el autocontrol de Conita.",

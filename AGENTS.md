@@ -1,7 +1,7 @@
 # Guía para agentes: cómo está hecho Konitive
 
 Juego de entrenamiento cerebral para el navegador: un servidor Python (FastAPI y
-WebSocket) que arbitra y un cliente JS sin frameworks. Hay 13 pruebas que se
+WebSocket) que arbitra y un cliente JS sin frameworks. Hay 14 pruebas que se
 juegan en INDIVIDUAL o en FIESTA (una PC como pantalla y hasta 8 celulares como
 mandos). Todo el código, los nombres y los textos están en español.
 
@@ -13,7 +13,7 @@ de cambiar algo, otra vez.
 | Dónde | Qué |
 |---|---|
 | `juego/catalogo.py` | **Única lista de juegos**: id, nombre, descripción, dificultades y orden de portada. |
-| `juego/*.py` | Generadores puros (sin red): `minijuegos.py` (8 minijuegos), `cajas.py`, `operaciones.py`, `palabras.py`, `rastreo.py`, `reconocedor.py` (letras y cifras a mano, ONNX). |
+| `juego/*.py` | Generadores puros (sin red): `minijuegos.py` (9 minijuegos), `cajas.py`, `operaciones.py`, `palabras.py`, `rastreo.py`, `reconocedor.py` (letras y cifras a mano, ONNX). |
 | `arbitro/nucleo.py` | `Sala`, `Jugador`, esperas (`pausa`, `esperar`), envíos (`difundir`, `difundir_rol`), podio de FIESTA. |
 | `arbitro/sesiones.py` | `BUCLES` (id → bucle del juego) y el encadenado de INDIVIDUAL y FIESTA. |
 | `arbitro/<juego>.py` | El bucle de cada juego: `clasico.py` (HÁMSTERS y PALABRAS), `cajas.py`, `operaciones.py`, `rastreo.py`, `minijuegos.py` (un bucle genérico para los 8). |

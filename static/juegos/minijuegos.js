@@ -7,6 +7,7 @@
      pantalla de la fiesta lo sigue mostrando mientras los mandos responden.
    - estimulo(msg): lo que se ve en <id>_show. Devuelve [visual, abajo] para el
      panel amplio o un HTML completo para un panel simple.
+   - alMostrar(msg): opcional; arranca animaciones cuando el estímulo ya está en la página.
    - respuesta(msg, mando): pinta y conecta los controles de <id>_write/_hide.
    - correcta(reto): HTML de la respuesta correcta en el informe de la ronda.
    - feedback(msg): opcional; por defecto el panel destella verde o rojo. */
@@ -70,6 +71,7 @@ function mostrarEstimuloMini(juego, msg) {
   $("contenido").innerHTML = Array.isArray(cuerpo)
     ? panelAmplio(comun, cuerpo[0], cuerpo[1], `estimulo-${juego}`)
     : `<div class="panel panel-escena">${comun}${cuerpo}</div>`;
+  MINIJUEGOS[juego].alMostrar?.(msg);
   if (msg.duracion) barraTiempo(msg.duracion);
 }
 

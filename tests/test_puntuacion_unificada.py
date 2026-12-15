@@ -1,4 +1,4 @@
-"""Fórmula única de puntuación para las 13 pruebas.
+"""Fórmula única de puntuación para las 14 pruebas.
 
 Parte de una función pura y crece con pruebas de integración por juego.
 """

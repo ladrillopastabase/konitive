@@ -129,7 +129,7 @@ def probar_puntaje_y_generador_son_deterministas():
 
 def probar_rastreo_registrado_como_13a_prueba():
     assert "rastreo" not in JUEGOS_MINI
-    assert JUEGOS_FIESTA[-2] == "rastreo"
+    assert JUEGOS_FIESTA[-3:] == ("rastreo", "gente", "ppt")
     assert JUEGOS_FIESTA[-1] == "ppt"
     assert NOMBRES_JUEGOS["rastreo"] == "RASTREO DE HÁMSTERS"
 
@@ -217,8 +217,8 @@ def probar_documentacion_incluye_rastreo():
     readme = (BASE / "README.md").read_text(encoding="utf-8")
     producto = (BASE / "PRODUCT.md").read_text(encoding="utf-8")
     assert "RASTREO DE HÁMSTERS" in readme
-    assert "13 pruebas" in readme or "las 13" in readme
-    assert "nueve minijuegos" in readme
+    assert "14 pruebas" in readme or "las 14" in readme
+    assert "diez minijuegos" in readme
     assert "python tests/test_rastreo.py" in readme
     assert "RASTREO DE HÁMSTERS" in producto
 

@@ -3,15 +3,15 @@
 Juego de entrenamiento cerebral inspirado en los minijuegos del Dr. Kawashima.
 Nombres sencillos: **PÁJAROS**, **PALABRAS**, **CAJAS**, **OPERACIONES**,
 **STROOP**, **TRIÁNGULOS**, **RELOJES**, **MENOR A MAYOR**, **MEMORIA**,
-**DAR VUELTO**, **SÍLABAS**, **RASTREO DE HÁMSTERS**,
+**DAR VUELTO**, **SÍLABAS**, **RASTREO DE HÁMSTERS**, **CONTAR GENTE**,
 **PIEDRA · PAPEL · TIJERA**, **INDIVIDUAL** y **FIESTA**.
 
 - **ABRIR SALA / UNIRSE**: duelo de dos personas a PÁJAROS y PALABRAS, mejor de
   3 victorias por juego.
-- **INDIVIDUAL**: un solo botón para entrenar solo. Elige una, varias o las 13
+- **INDIVIDUAL**: un solo botón para entrenar solo. Elige una, varias o las 14
   pruebas y se juegan unas detrás de otras con un resumen final común.
 - **FIESTA**: una pantalla (quien crea la sala) y hasta 8 mandos en celulares,
-  con los 13 juegos y un podio que se actualiza entre juegos.
+  con los 14 juegos y un podio que se actualiza entre juegos.
 
 ## Instalación
 
@@ -88,18 +88,18 @@ ngrok http 6767
 ## MODO INDIVIDUAL
 
 En la pantalla inicial, **INDIVIDUAL** sustituye a los antiguos botones de
-práctica, cajas y operaciones. Al pulsarlo se abre un selector con las 13
-pruebas: los cuatro juegos clásicos y los nueve minijuegos de entrenamiento:
+práctica, cajas y operaciones. Al pulsarlo se abre un selector con las 14
+pruebas: los cuatro juegos clásicos y los diez minijuegos de entrenamiento:
 
-- **JUGAR TODOS** marca las 13 pruebas; **QUITAR TODOS** las desmarca.
+- **JUGAR TODOS** marca las 14 pruebas; **QUITAR TODOS** las desmarca.
 - También se puede marcar una sola o cualquier subconjunto. Cada botón se
   ilumina al seleccionarlo y **EMPEZAR** permanece desactivado hasta que haya
   al menos una prueba elegida.
 - Las pruebas se juegan **una detrás de otra** en este orden fijo: PÁJAROS →
   PALABRAS → CAJAS → OPERACIONES → STROOP → TRIÁNGULOS → RELOJES → MENOR A
-  MAYOR → MEMORIA → DAR VUELTO → SÍLABAS → RASTREO DE HÁMSTERS → PIEDRA ·
+  MAYOR → MEMORIA → DAR VUELTO → SÍLABAS → RASTREO DE HÁMSTERS → CONTAR GENTE → PIEDRA ·
   PAPEL · TIJERA (solo las marcadas). Antes de cada una se ve una pantalla
-  «JUEGO 2 / 13» con su nombre.
+  «JUEGO 2 / 14» con su nombre.
 - Al terminar la última aparece un **informe final** con una tarjeta por prueba
   (puntuación y desglose), la suma total de puntuación y botones de **REPETIR**
   (misma selección) y **VOLVER AL INICIO**. Durante la secuencia no aparecen los
@@ -110,7 +110,7 @@ puntuar:
 
 ### PUNTUACIÓN DE LAS 13 PRUEBAS
 
-Todas —clásicos, CAJAS, OPERACIONES, RASTREO y los nueve minijuegos— usan el
+Todas —clásicos, CAJAS, OPERACIONES, RASTREO y los diez minijuegos— usan el
 **puntuación**: `tiempo total + 5 segundos por error`, en segundos y menor es
 mejor; no hay escala invertida ni puntos. El podio ordena de menor a mayor
 puntuación, que es el tiempo acumulado con penalizaciones. Si no se responde a
@@ -244,6 +244,16 @@ partida. La etiqueta del nivel se muestra en pantalla. Es un juego dedicado con
 protocolo propio: la pantalla ve el tablero y el resultado, y los mandos nunca
 reciben las posiciones de los hámsters.
 
+### CONTAR GENTE
+
+8 rondas. Se ven 2 o 3 personas, les cae una casa encima y, en **oleadas**,
+entra gente por la izquierda y sale por la derecha (en una misma oleada pueden
+entrar y salir varias a la vez). Al terminar se responde con el contador **+/−**
+cuántas quedaron dentro; en el informe la casa se levanta y se ven. Con la
+dificultad hay más oleadas, más gente por oleada y van más rápido. El tiempo
+cuenta desde que termina la animación y se responde en **20 s**. En FIESTA la
+animación se ve solo en la pantalla.
+
 ### PIEDRA · PAPEL · TIJERA
 
 10 rondas. Se muestran la mano del rival y una consigna: **GANAR** o **PERDER**.
@@ -257,7 +267,7 @@ demás minijuegos (`tiempo total + 5 segundos por error`).
 
 Una persona crea la sala y es la **pantalla**; las demás entran desde el QR con
 su celular y son **mandos** (hasta 8). El anfitrión elige el juego en el lobby:
-los cuatro clásicos y los nueve minijuegos anteriores.
+los cuatro clásicos y los diez minijuegos anteriores.
 
 - La pantalla muestra lo que hay que ver o memorizar; los mandos ven solo sus
   propios controles y pistas. La pantalla **no es participante**: aparece como

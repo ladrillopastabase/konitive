@@ -25,6 +25,7 @@ const RONDAS_INDIVIDUAL_DEFECTO = {
   memoria: 6,
   vuelto: 10,
   silabas: 10,
+  gente: 8,
   ppt: 10,
 };
 // Ajustes INDIVIDUAL por juego (rondas y dificultad), igual que en fiesta.

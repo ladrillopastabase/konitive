@@ -1,4 +1,4 @@
-"""Los ocho minijuegos de entrenamiento y la validación de sus respuestas."""
+"""Los nueve minijuegos de entrenamiento y la validación de sus respuestas."""
 from __future__ import annotations
 
 import asyncio
@@ -35,6 +35,7 @@ TIEMPO_RESPUESTA_MINI = {
     "memoria": 20.0,
     "vuelto": 30.0,
     "silabas": 60.0,
+    "gente": 20.0,
     "ppt": 4.0,
 }
 # Stroop: la palabra se ve menos tiempo cuanto más avanza la dificultad. El
@@ -63,13 +64,14 @@ SECRETOS_MINI = {
     "memoria": (),  # la pantalla necesita la grilla; solo los mandos la ocultan
     "vuelto": ("vuelto", "vuelto_texto", "optimo"),
     "silabas": ("silabas", "total", "esperado", "pista"),
+    "gente": ("total",),
     "ppt": ("esperado",),
 }
 
 # Estos siguen el patrón de HÁMSTERS y CAJAS: el dibujo grande queda en
 # la PC y el celular solo recibe los controles para responder.
 MINIJUEGOS_SOLO_PANTALLA = frozenset(
-    {"stroop", "triangulos", "relojes", "vuelto", "silabas", "ppt"}
+    {"stroop", "triangulos", "relojes", "vuelto", "silabas", "gente", "ppt"}
 )
 VISUAL_MINI = {
     "stroop": ("palabra", "tinta"),
@@ -116,6 +118,7 @@ def datos_para_resultado(juego: str, reto: dict) -> dict:
         "memoria": ("grilla", "posiciones", "cantidad"),
         "vuelto": ("producto", "precio_texto", "pago_texto", "vuelto_texto", "optimo"),
         "silabas": ("frase", "silabas", "pista", "total"),
+        "gente": ("total",),
         "ppt": ("rival", "objetivo", "esperado"),
     }[juego]
     return {clave: reto[clave] for clave in claves}
@@ -359,8 +362,10 @@ async def manejar_respuesta_mini(
             if not acepta:
                 progreso["fallos"] += 1
             await _feedback_privado(sala, jugador, juego, acepta)
-        elif juego == "silabas":
-            if not isinstance(respuesta, int):
+        elif juego in ("silabas", "gente"):
+            if not isinstance(respuesta, int) or isinstance(respuesta, bool):
+                return
+            if not 0 <= respuesta <= 200:
                 return
             acepta = respuesta == reto["total"]
             if not acepta:
@@ -485,7 +490,7 @@ async def bucle_minijuego(sala: Sala, juego: str) -> None:
                 **estimulo_para_mando(juego, reto),
             }
             exposicion = None
-            if juego == "memoria":
+            if juego in ("memoria", "gente"):
                 completo["duracion"] = reto["segundos"]
                 para_mandos["duracion"] = reto["segundos"]
             elif juego == "stroop":
@@ -494,10 +499,10 @@ async def bucle_minijuego(sala: Sala, juego: str) -> None:
                 para_mandos["duracion"] = exposicion
             await difundir_roles(sala, completo, para_mandos)
 
-            if juego in ("memoria", "stroop"):
+            if juego in ("memoria", "stroop", "gente"):
                 # La exposición no cuenta para la puntuación: se cronometra desde
-                # que la palabra (o la grilla) desaparece.
-                duracion = reto["segundos"] if juego == "memoria" else exposicion
+                # que la palabra, la grilla o la gente desaparece.
+                duracion = exposicion if juego == "stroop" else reto["segundos"]
                 await nucleo.pausa(sala, duracion)
                 if sala.cancelada:
                     return
@@ -585,7 +590,7 @@ async def bucle_minijuego(sala: Sala, juego: str) -> None:
                         acierto = len(progreso["secuencia"]) == reto["cantidad"]
                     elif juego == "stroop":
                         acierto = bool(respuesta) and respuesta[0] == reto["correcta"]
-                    elif juego == "silabas":
+                    elif juego in ("silabas", "gente"):
                         acierto = bool(respuesta) and respuesta[0] == reto["total"]
                     elif juego == "relojes":
                         reto_esperado = reto["esperado"]

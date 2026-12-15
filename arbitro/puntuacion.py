@@ -1,4 +1,4 @@
-"""Puntuación compartida por las 13 pruebas.
+"""Puntuación compartida por las 14 pruebas.
 
 puntuación = tiempo + 5 s por error. Es el único resultado, en segundos y
 menor es mejor: no hay escala invertida ni puntos acumulables.

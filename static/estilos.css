@@ -1623,6 +1623,51 @@ input::placeholder { color: #a39b8c; }
 .mini-bien { outline: 4px solid var(--verde); }
 .mini-mal { outline: 4px solid var(--rosa-borde); }
 
+/* ---------- Contar gente ---------- */
+.campo-gente {
+  position: relative;
+  width: 100%;
+  height: clamp(150px, 34dvh, 320px);
+  border: var(--borde);
+  background: var(--papel-claro);
+  color: var(--tinta);
+  overflow: hidden;
+}
+/* El suelo: casa y personas se apoyan en él. */
+.campo-gente::after { content: ""; position: absolute; left: 0; right: 0; bottom: 14%; border-top: 2px solid var(--tinta); }
+.gente-persona { height: 24%; aspect-ratio: 1 / 2; }
+.gente-persona svg, .gente-casa svg { display: block; width: 100%; height: 100%; }
+.gente-persona.suelta { position: absolute; left: 0; bottom: 14%; will-change: transform; }
+/* Quien entra o sale es invisible hasta que empieza su oleada. */
+.gente-persona.andando { opacity: 0; }
+.gente-casa {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  z-index: 1;
+  width: 36%;
+  height: 52%;
+  transform: translateX(-50%);
+}
+.campo-gente.abierta .gente-casa { animation: gente-levantar .45s ease-out both; }
+@keyframes gente-levantar { to { transform: translateX(-50%) translateY(-62%); } }
+.gente-dentro {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  z-index: 2;
+  width: 64%;
+  height: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 2px 4px;
+}
+.gente-dentro .gente-persona { height: 46%; }
+.resultado .campo-gente { height: clamp(130px, 28dvh, 240px); margin-bottom: var(--v-2); }
+
 /* ---------- Adaptación por ancho ---------- */
 @media (max-width: 780px) {
   #app { padding: var(--v-2) 14px; }
@@ -1892,6 +1937,7 @@ input::placeholder { color: #a39b8c; }
   .panel-amplio > .amplio-abajo { grid-column: 2; grid-row: 3; }
   .panel-amplio .resultado-cabecera { text-align: left; }
   .panel-amplio .campo-pajaros { height: auto; flex: 1 1 auto; min-height: 280px; }
+  .panel-amplio .campo-gente { height: auto; flex: 1 1 auto; min-height: 220px; }
   .panel-amplio .rastreo-tablero { flex: 0 1 auto; margin: auto; }
   .panel-amplio .campo-cajas { flex: 1 1 auto; max-width: none; margin: 0; display: flex; min-height: 0; }
   .panel-amplio .lienzo-cajas { width: 100%; height: 100%; min-height: 0; }

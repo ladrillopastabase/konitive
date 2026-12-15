@@ -52,6 +52,7 @@ RONDAS_INDIVIDUAL_DEFECTO = {
     "memoria": 6,
     "vuelto": 10,
     "silabas": 10,
+    "gente": 8,
     "ppt": 10,
 }
 # La cuenta previa va del 3 al 1, con un paso de 0,8 s por número.

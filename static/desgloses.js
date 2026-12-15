@@ -1,4 +1,4 @@
-/* Desglose único de las 13 pruebas: tiempo y errores; la puntuación va aparte. */
+/* Desglose único de las 14 pruebas: tiempo y errores; la puntuación va aparte. */
 (function () {
   function numero(valor) {
     const n = Number(valor);
