@@ -56,7 +56,7 @@ const LIMPIEZAS = [];
 // Fin de una tanda dentro de INDIVIDUAL o FIESTA: el informe final es común.
 function avisarFinPrueba() {
   detenerTimers();
-  aviso(modoFiesta && !secuenciaIndividual ? "JUEGO TERMINADO · PODIO" : "PRUEBA TERMINADA");
+  aviso(secuenciaIndividual ? "PRUEBA TERMINADA" : "JUEGO TERMINADO · PODIO");
 }
 
 // Hámster pixel-art de frente (12×11). O borde, F pelo, B panza, E ojo,
@@ -327,7 +327,7 @@ function esPantallaFiesta() {
 }
 
 function etiquetaRonda(msg) {
-  return `RONDA ${String(msg.ronda || 0).padStart(2, "0")} / ${msg.necesario || 10}`;
+  return `RONDA ${String(msg.ronda || 0).padStart(2, "0")} / ${msg.necesario || marcador.necesario || 10}`;
 }
 
 function miraPantallaHtml(texto = "MIRA LA PANTALLA") {
@@ -353,6 +353,7 @@ function mostrarCuentaPrevia(
   const segundos = Math.max(paso, Number(msg.segundos) || 3 * paso);
   const pasos = Math.max(1, Math.round(segundos / paso));
   let restante = pasos;
+  if (msg.ronda) $("etiqueta-ronda").textContent = etiquetaRonda(msg);
   $("contenido").innerHTML = `<div class="panel panel-escena">
     <p class="kicker">${kicker}</p>
     <div class="cuenta-previa">

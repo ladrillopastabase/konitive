@@ -345,7 +345,8 @@ input::placeholder { color: #a39b8c; }
 /* ---------- Cabecera de partida ---------- */
 .cabecera {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* Columnas fijas: un título largo no empuja a los marcadores. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
   gap: clamp(8px, 2vw, 16px);
   align-items: stretch;
   margin: 0;
@@ -370,6 +371,8 @@ input::placeholder { color: #a39b8c; }
 .ronda { text-align: center; border-left: 3px solid var(--rosa-borde); border-right: 3px solid var(--rosa-borde); padding: 0 14px; }
 .ronda-num { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
 .ronda-titulo { font-family: var(--display); font-size: clamp(13px, 2.6vw, 18px); margin-top: 5px; }
+.ronda { min-width: 0; }
+.ronda-num, .ronda-titulo, .marcador .detalle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Panel genérico ---------- */
 /* La partida ocupa el alto disponible: cabecera arriba y escena centrada. */
@@ -378,6 +381,7 @@ input::placeholder { color: #a39b8c; }
 #pantalla-juego #contenido {
   flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   /* safe: si el juego no cabe (celular bajo), se desplaza dentro en vez de
@@ -386,7 +390,16 @@ input::placeholder { color: #a39b8c; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#contenido > .panel { width: 100%; }
+/* Toda fase usa el mismo marco (ancho y alto del escenario): al pasar de la
+   cuenta previa al estímulo o al informe, el panel no cambia de tamaño ni de
+   sitio; solo su contenido. Si el contenido no cabe, el escenario desplaza. */
+#contenido > .panel {
+  width: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
 .panel {
   background: var(--papel-claro);
   border: var(--borde);
@@ -429,7 +442,7 @@ input::placeholder { color: #a39b8c; }
   position: absolute;
   color: var(--tinta);
   transform: translate(-50%, -50%);
-  will-change: left, top, transform;
+  will-change: transform;
   user-select: none;
 }
 .pajaro svg { display: block; width: 100%; height: auto; }
@@ -481,7 +494,7 @@ input::placeholder { color: #a39b8c; }
   font-size: clamp(32px, 10vw, 52px);
   line-height: 1;
 }
-#btn-responder { max-width: 330px; margin: 0 auto; }
+#btn-responder { max-width: 330px; margin: var(--v-2) auto 0; }
 
 .conteos-vivos[hidden] { display: none; }
 .conteos-vivos {
@@ -771,21 +784,6 @@ input::placeholder { color: #a39b8c; }
 }
 .puntaje .quien { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; margin-top: 8px; text-transform: uppercase; overflow-wrap: anywhere; }
 .resultado-pie { margin: var(--v-2) 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; }
-.diploma { text-align: center; }
-.diploma b { display: block; font-family: var(--display); font-size: clamp(30px, 7vw, 52px); letter-spacing: -.03em; margin: 10px 0; }
-.diploma .sello-grande {
-  width: 84px;
-  height: 84px;
-  border: 4px double var(--rosa-borde);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  margin: 0 auto var(--v-2);
-  color: var(--rosa-tinta);
-  font-family: var(--display);
-  font-size: 28px;
-  transform: rotate(-9deg);
-}
 .diploma-acciones { display: flex; gap: clamp(8px, 1.6vw, 14px); justify-content: center; flex-wrap: wrap; margin: var(--v-2) 0 0; }
 .diploma-acciones .boton { max-width: 240px; }
 
@@ -1004,7 +1002,8 @@ input::placeholder { color: #a39b8c; }
   margin: var(--v-3) auto 0;
   width: 100%;
 }
-.selector-layout > * { min-height: 0; }
+.selector-layout > * { min-height: 0; min-width: 0; }
+.selector-layout .ficha-juego { position: sticky; top: 0; }
 #pantalla-individual .selector-layout .selector-individual { margin: 0; max-width: none; }
 .ficha-juego {
   background: var(--papel-claro);
@@ -1033,6 +1032,7 @@ input::placeholder { color: #a39b8c; }
 @media (max-width: 899px) {
   .selector-layout { display: flex; flex-direction: column; gap: var(--v-2); }
   .ficha-juego { order: -1; flex-shrink: 0; width: 100%; min-height: 0; box-shadow: 3px 3px 0 var(--papel-oscuro); }
+  .selector-layout .ficha-juego { position: static; }
   .ficha-juego-titulo { margin-bottom: var(--v-1); padding-bottom: 6px; }
 }
 @media (max-width: 899px) and (max-height: 620px) {
@@ -1213,13 +1213,10 @@ input::placeholder { color: #a39b8c; }
   padding: clamp(10px, 2vh, 18px) clamp(16px, 3vw, 28px);
   text-align: center;
 }
-.ppt-rival b {
-  font-family: var(--display);
-  font-size: clamp(46px, min(13vw, 15vh), 100px);
-  line-height: 1;
-  color: var(--tinta);
-  letter-spacing: -.02em;
-}
+.ppt-mano { display: block; width: clamp(88px, min(20vw, 18vh), 150px); height: auto; image-rendering: pixelated; }
+.ppt-opcion .ppt-mano { width: clamp(56px, min(18vw, 11vh), 96px); }
+.ppt-respuesta .ppt-mano { width: clamp(56px, 9vh, 88px); }
+.ppt-respuesta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--v-2); }
 .ppt-consigna {
   font-family: var(--display);
   font-size: clamp(26px, min(7vw, 8vh), 52px);
@@ -1621,6 +1618,8 @@ input::placeholder { color: #a39b8c; }
   font-size: clamp(12px, 2vh, 15px);
 }
 .mini-respuesta .pista { font-size: 11px; }
+/* En el informe ocupa el mismo ancho que el puntaje y se separa de él. */
+.resultado .mini-respuesta { width: 100%; margin-bottom: var(--v-2); }
 .mini-bien { outline: 4px solid var(--verde); }
 .mini-mal { outline: 4px solid var(--rosa-borde); }
 
@@ -1634,7 +1633,9 @@ input::placeholder { color: #a39b8c; }
 }
 
 @media (max-width: 560px) {
-  .cabecera { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cabecera { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  /* Jugando solo no hay rival: tu marcador ocupa la fila entera. */
+  .cabecera:has(#marcador-1[hidden]) #marcador-0 { grid-column: 1 / -1; }
   .ronda { grid-column: 1 / -1; grid-row: 1; border: var(--borde); padding: 8px; }
   .marcador { font-size: 12px; }
   .fila-unirse { flex-direction: column; }
@@ -1782,7 +1783,7 @@ input::placeholder { color: #a39b8c; }
 
   /* DAR VUELTO: el panel crece con su contenido en vez de recortarse, y
      ENTREGAR queda fijo al alcance del pulgar aunque falte recorrer la grilla. */
-  #contenido > .panel-amplio { flex: 0 0 auto; overflow: visible; }
+  #contenido > .panel-amplio { flex: 1 0 auto; overflow: visible; }
   .respuesta-vuelto .amplio-abajo {
     position: sticky;
     bottom: 0;

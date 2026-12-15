@@ -130,10 +130,13 @@ function actualizarProgresoMini(msg) {
 function mostrarResultadoMini(juego, msg) {
   detenerTimers();
   actualizarMarcador(msg.marcador);
-  const filas = Object.entries(msg.jugadores || {})
+  const entradas = Object.entries(msg.jugadores || {});
+  // Jugando solo el nombre sobra: lo grande es el resultado de la ronda.
+  const solo = entradas.length === 1;
+  const filas = entradas
     .map(([id, dato]) => `<div class="puntaje ${id === yoId ? "propio" : ""}">
-      <div class="numero">${escapeHtml((jugadores[id] || "JUGADOR").slice(0, 9))}</div>
-      <div class="quien">${dato.acierto ? "✔️ CORRECTO" : "❌ ERROR"}</div>
+      <div class="numero">${solo ? (dato.acierto ? "✔️ CORRECTO" : "❌ ERROR") : escapeHtml((jugadores[id] || "JUGADOR").slice(0, 9))}</div>
+      ${solo ? "" : `<div class="quien">${dato.acierto ? "✔️ CORRECTO" : "❌ ERROR"}</div>`}
       <div class="desglose">${numero(dato.tiempo)} s · ERRORES ${dato.errores || 0}</div>
     </div>`)
     .join("");

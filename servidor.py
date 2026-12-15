@@ -17,6 +17,7 @@ from pathlib import Path
 
 import qrcode
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from qrcode.image.svg import SvgPathImage
@@ -73,6 +74,16 @@ REINICIOS = {
 PUERTO = 6767
 app = FastAPI(title="Konitive - Laboratorio de Atención")
 app.mount("/static", StaticFiles(directory=ESTATICO), name="static")
+# El CSS y el JS pesan ~200 KB sin comprimir; con gzip bajan a menos de una cuarta parte.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+@app.middleware("http")
+async def sin_cache(request, siguiente):
+    """Que el navegador (y Cloudflare) revaliden siempre: nada de JS viejo con HTML nuevo."""
+    respuesta = await siguiente(request)
+    respuesta.headers["Cache-Control"] = "no-cache"
+    return respuesta
 
 
 async def manejar_mensaje(sala: Sala, jugador: Jugador, mensaje: dict) -> None:
@@ -85,7 +96,12 @@ async def manejar_mensaje(sala: Sala, jugador: Jugador, mensaje: dict) -> None:
             or sala.tarea is not None
         ):
             return
-        if sala.modo == "fiesta":
+        # La sala de dos también juega una lista con podio; sin "juegos" queda
+        # el duelo clásico de HÁMSTERS y PALABRAS al mejor de 3.
+        con_lista = sala.modo == "fiesta" or "juegos" in mensaje
+        if sala.modo != "fiesta" and len(sala.jugadores) < 2:
+            return
+        if con_lista:
             # Lista de juegos y ajustes del lobby; "juego" suelto sigue valiendo.
             juegos = mensaje.get("juegos")
             if juegos is None and mensaje.get("juego") is not None:
@@ -95,20 +111,20 @@ async def manejar_mensaje(sala: Sala, jugador: Jugador, mensaje: dict) -> None:
                 return
             sala.juegos_fiesta = lista
             sala.ajustes_fiesta = ajustes
-        elif len(sala.jugadores) < 2:
-            return
         sala.reiniciar_marcador()
+        sala.juego_fiesta = None
         sala.cancelada = False
         sala.evento_cancelar.clear()
         sala.fase = "jugando"
-        if sala.modo == "fiesta":
+        if con_lista:
             sala.tarea = lanzar(bucle_fiesta(sala))
         else:
             sala.tarea = lanzar(bucle_partida(sala))
 
     elif tipo == "finish_fiesta":
         if (
-            sala.modo == "fiesta"
+            sala.modo in ("fiesta", "partida")
+            and not sala.practica
             and jugador.id == sala.host_id
             and sala.fase == "lobby"
             and sala.tarea is None
@@ -166,8 +182,6 @@ async def manejar_mensaje(sala: Sala, jugador: Jugador, mensaje: dict) -> None:
                 sala.evento_respuestas.set()
 
     elif tipo == "cajas_answer" and sala.fase == "cajas":
-        if sala.modo not in ("cajas", "fiesta", "individual"):
-            return
         if sala.modo == "fiesta" and jugador.rol != "mando":
             return
         conteo = mensaje.get("count")
@@ -389,6 +403,11 @@ async def websocket(ws: WebSocket) -> None:
         else:
             await ws.send_json({"type": "error", "mensaje": "Mensaje inicial desconocido"})
             return
+
+        # Tras el túnel de Cloudflare todos llegan desde 127.0.0.1; la IP real
+        # viene en CF-Connecting-IP.
+        ip = ws.headers.get("cf-connecting-ip") or (ws.client.host if ws.client else "?")
+        print(f"[{sala.codigo}] {jugador.nombre} ({jugador.rol}) desde {ip}", flush=True)
 
         while True:
             datos = await ws.receive_json()

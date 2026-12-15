@@ -66,7 +66,7 @@ function mostrarResultadoOperaciones(msg) {
         <div class="quien">PUNTUACIÓN ACUMULADA</div>
       </div>
     </div>
-    ${modoFiesta ? tablaClasificacion(msg.clasificacion || []) : ""}
+    ${secuenciaIndividual ? "" : tablaClasificacion(msg.clasificacion || [])}
   </div>`;
 }
 

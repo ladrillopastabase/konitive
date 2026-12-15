@@ -74,6 +74,47 @@ async def probar_sala_normal():
     print("Sala normal: unión por código y aforo de 2 correctos")
 
 
+async def probar_sala_dos_con_lista():
+    """ABRIR SALA: el anfitrión elige juegos y ajustes; ambos ven el podio."""
+    host = await conectar({"type": "create", "nombre": "Host"})
+    codigo = (await host.esperar("room_created"))["codigo"]
+    invitado = await conectar({"type": "join", "nombre": "Inv", "codigo": codigo})
+    await invitado.esperar("room_joined")
+    await host.esperar("player_joined")
+
+    await host.enviar(
+        {"type": "start", "juegos": ["ppt"], "ajustes": {"ppt": {"rondas": 2}}}
+    )
+    for ronda in (1, 2):
+        for cliente in (host, invitado):
+            write = await cliente.esperar("ppt_write", desde=ronda - 1)
+            assert write["ronda"] == ronda, write
+            await cliente.enviar({"type": "ppt_answer", "ronda": ronda, "respuesta": "piedra"})
+    for cliente in (host, invitado):
+        podio = await cliente.esperar("podium_update")
+        assert len(podio["despues"]) == 2, podio
+        await cliente.esperar("back_to_selector")
+    assert len(host.de_tipo("ppt_show")) == 2  # se respetan las rondas elegidas
+
+    # CAJAS también acepta las respuestas de la sala de dos.
+    await host.enviar(
+        {"type": "start", "juegos": ["cajas"], "ajustes": {"cajas": {"rondas": 1}}}
+    )
+    for cliente, cuenta in ((host, 4), (invitado, 7)):
+        await cliente.esperar("cajas_hide")
+        await cliente.enviar({"type": "cajas_answer", "count": cuenta})
+    resultado = await host.esperar("cajas_result")
+    elegidas = sorted(d["elegida"] for d in resultado["jugadores"].values())
+    assert elegidas == [4, 7], resultado["jugadores"]
+    await host.esperar("back_to_selector", desde=1)
+
+    await host.enviar({"type": "finish_fiesta"})
+    for cliente in (host, invitado):
+        await cliente.esperar("podium_final")
+    await cerrar_todos(host, invitado)
+    print("Sala de dos: lista de juegos, rondas y podio para ambos correctos")
+
+
 async def probar_roles_y_aforo():
     host = await conectar({"type": "fiesta", "nombre": "Pantalla"})
     bienvenida = await host.esperar("room_created")
@@ -202,6 +243,7 @@ async def probar_pajaros_filtrado():
 async def main():
     probar_http()
     await probar_sala_normal()
+    await probar_sala_dos_con_lista()
     await probar_roles_y_aforo()
     await probar_cajas_y_podio()
     await probar_pajaros_filtrado()

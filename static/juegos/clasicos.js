@@ -91,6 +91,7 @@ function mostrarPajaros(msg) {
   const inicio = performance.now();
   // La barrita marca todo el tiempo para responder, no solo la observación.
   const duracion = (msg.limite || msg.duracion) * 1000;
+  const ancho = campo.clientWidth || 290;
   const alto = campo.clientHeight || 300;
   const limitar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor));
   const barra = $("barra-tiempo");
@@ -110,10 +111,11 @@ function mostrarPajaros(msg) {
         0.10,
         0.90
       );
-      ave.elemento.style.left = `${x * 100}%`;
-      ave.elemento.style.top = `${y * 100}%`;
+      // Solo transform: mover left/top recalcularía el layout en cada fotograma.
+      const desX = ((x - ave.x) * ancho).toFixed(1);
+      const desY = ((y - ave.y) * alto).toFixed(1);
       ave.elemento.style.transform =
-        `translate(-50%, -50%) scaleY(${(1 - 0.16 * elevacion).toFixed(3)})`;
+        `translate(${desX}px, ${desY}px) translate(-50%, -50%) scaleY(${(1 - 0.16 * elevacion).toFixed(3)})`;
     });
 
     const transcurrido = Math.min(1, (ahora - inicio) / duracion);
@@ -235,43 +237,7 @@ function mostrarResultadoRonda(msg) {
       ${ganador ? '<div class="sello-resultado">GANADOR</div>' : ""}
     </div>
     ${protagonista}
-    <div class="puntajes">${cajasPuntajes(msg.puntuacion || {}, ganador, msg.desglose || {})}</div>
-    <p class="resultado-pie">HÁMSTERS ${msg.marcador.pajaros[yoId] || 0} · PALABRAS ${msg.marcador.escritura[yoId] || 0}</p>
-  </div>`;
-}
-
-function mostrarFinal(msg) {
-  detenerTimers();
-  actualizarMarcador(msg.marcador);
-  const gane = msg.ganador === yoId;
-  const cajas = Object.keys(msg.marcador.pajaros)
-    .map(
-      (id) => `<div class="puntaje ${id === msg.ganador ? "ganador" : ""}">
-        <div class="numero">${msg.marcador.pajaros[id] || 0} / ${msg.marcador.escritura[id] || 0}</div>
-        <div class="quien">${nombreHtml(jugadores[id] || "JUGADOR")}</div>
-      </div>`
-    )
-    .join("");
-
-  $("contenido").innerHTML = `<div class="panel diploma">
-    <div class="sello-grande">K</div>
-    <p class="kicker">INFORME FINAL · LABORATORIO DE ATENCIÓN</p>
-    <b>${gane ? "¡ERES EL CAMPEÓN!" : `GANADOR: ${escapeHtml(msg.nombre_ganador)}`}</b>
-    <p class="pista">${gane ? "¡CAMPEÓN!" : "BUEN INTENTO."}</p>
-    <div class="puntajes" style="text-align:left">${cajas}</div>
-    <div class="diploma-acciones">
-      ${
-        yoId === hostId
-          ? '<button class="boton oscuro chico" id="btn-otra">OTRA PARTIDA</button>'
-          : ""
-      }
-      <button class="boton rojo chico" id="btn-volver">VOLVER AL INICIO</button>
-    </div>
-  </div>`;
-
-  const otra = $("btn-otra");
-  if (otra) otra.addEventListener("click", () => enviar({ type: "restart" }));
-  $("btn-volver").addEventListener("click", () => volverAlInicio());
+    <div class="puntajes">${cajasPuntajes(msg.puntuacion || {}, ganador, msg.desglose || {})}</div>  </div>`;
 }
 
 registrarMensajes({
@@ -326,9 +292,7 @@ registrarMensajes({
   },
   minigame_result: (msg) => aviso(`${msg.nombre} SE LLEVA ${nombreJuego(msg.juego)}`),
   tiebreak_start: () => aviso("EMPATE · DESEMPATE AL AZAR"),
-  match_over: (msg) => {
-    if (secuenciaIndividual) return;
-    if (modoFiesta) aviso("JUEGO TERMINADO · PODIO");
-    else mostrarFinal(msg);
+  match_over: () => {
+    if (!secuenciaIndividual) aviso("JUEGO TERMINADO · PODIO");
   },
 });

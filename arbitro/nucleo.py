@@ -178,15 +178,9 @@ class Sala:
 
 def ajuste_actual(sala: Sala) -> dict:
     """Rondas y dificultad que eligió el anfitrión para el juego en curso."""
-    if sala.modo == "fiesta":
-        if not sala.juego_fiesta:
-            return {}
-        return sala.ajustes_fiesta.get(sala.juego_fiesta, {})
-    if sala.modo == "individual":
-        if not sala.juego_individual:
-            return {}
-        return sala.ajustes_fiesta.get(sala.juego_individual, {})
-    return {}
+    # juego_fiesta: lista de FIESTA o de la sala de dos; juego_individual: INDIVIDUAL.
+    juego = sala.juego_fiesta or sala.juego_individual
+    return sala.ajustes_fiesta.get(juego, {}) if juego else {}
 
 
 def rondas_para(sala: Sala, defecto: int) -> int:
@@ -252,11 +246,12 @@ def elegir_juego(sala: Sala) -> str | None:
         return sala.juego_fiesta
     activos = [j for j in JUEGOS if ganador_de_juego(sala, j) is None]
     if sala.secuencia_individual and sala.juego_individual in JUEGOS:
-        # En la secuencia individual solo se juega el juego actual, hasta
-        # completar sus 3 victorias; luego el orquestador pasa al siguiente.
+        # En la secuencia individual solo se juega el juego actual, las rondas
+        # elegidas en el menú; luego el orquestador pasa al siguiente.
+        juego = sala.juego_individual
         activos = (
-            [sala.juego_individual]
-            if ganador_de_juego(sala, sala.juego_individual) is None
+            [juego]
+            if sala.rondas_juego[juego] < rondas_para(sala, VICTORIAS_NECESARIAS)
             else []
         )
     if not activos:
@@ -463,10 +458,12 @@ async def emitir_podium(
         sala.fiesta_puntuacion[pid] = round(sala.fiesta_puntuacion.get(pid, 0.0) + valor, 2)
     filas = clasificacion(sala)
     antes = sala.podium_antes
+    # En la sala de dos cada jugador es su propia pantalla y ve el podio entero.
+    pantalla = "pantalla" if sala.modo == "fiesta" else "jugador"
     await enviar_puntuacion_propia(sala, filas, final)
     await difundir_rol(
         sala,
-        "pantalla",
+        pantalla,
         {
             "type": "podium_final" if final else "podium_update",
             "antes": antes,
@@ -503,7 +500,7 @@ async def emitir_podium(
     jugadores = sala.nombres()
     await difundir_rol(
         sala,
-        "pantalla",
+        pantalla,
         {
             "type": "back_to_selector",
             "podio": clasificacion(sala),

@@ -289,7 +289,6 @@ $("nombre").addEventListener("keydown", (e) => {
 $("codigo").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("btn-unirse").click();
 });
-$("btn-empezar").addEventListener("click", () => enviar({ type: "start" }));
 $("btn-salir").addEventListener("click", () => {
   const enJuego = ["pantalla-juego", "pantalla-mando", "pantalla-podio"].some((id) =>
     $(id).classList.contains("activa")
@@ -365,30 +364,23 @@ function actualizarLobby() {
         .join("");
   }
 
+  // FIESTA y la sala de dos comparten el selector de juegos y el podio.
+  const anfitrion = yoId === hostId;
+  $("lobby-control").hidden = !anfitrion;
+  $("lobby-grid").classList.toggle("con-control", anfitrion);
+  $("btn-fin-fiesta").textContent = modoFiesta ? "TERMINAR FIESTA" : "TERMINAR PARTIDA";
+  actualizarBotonFiesta();
   const mandos = participantes.length;
   if (modoFiesta) {
-    $("btn-empezar").hidden = true;
-    $("lobby-control").hidden = yoId !== hostId;
-    $("lobby-grid").classList.toggle("con-control", yoId === hostId);
-    actualizarBotonFiesta();
     $("estado-lobby").textContent = mandos
       ? `${mandos} mando(s) conectado(s). Elige los juegos y pulsa EMPEZAR.`
       : "Esperando mandos: escanea el QR con el celular.";
   } else {
-    $("lobby-control").hidden = true;
-    $("lobby-grid").classList.remove("con-control");
-    const listo = entradas.length === 2;
-    const boton = $("btn-empezar");
-    boton.hidden = false;
-    boton.disabled = !(listo && yoId === hostId);
-    boton.textContent = !listo
-      ? "ESPERANDO AL RIVAL…"
-      : yoId === hostId
-        ? "INICIAR EXPERIMENTO"
-        : "EL ANFITRIÓN INICIA…";
-    $("estado-lobby").textContent = listo
-      ? "Los dos están aquí. Ya pueden empezar."
-      : "Escanea el QR o comparte el código para que tu amigo se una.";
+    $("estado-lobby").textContent = entradas.length < 2
+      ? "Escanea el QR o comparte el código para que tu amigo se una."
+      : anfitrion
+        ? "Los dos están aquí. Elige los juegos y pulsa EMPEZAR."
+        : "El anfitrión está eligiendo los juegos…";
   }
 }
 
@@ -406,47 +398,36 @@ function actualizarMarcador(datos) {
     $("marcador-1").innerHTML =
       `<div class="nombre">RONDA ${ronda}</div>` +
       `<div class="detalle">ACIERTOS <b>${dato.aciertos ?? 0}</b></div>`;
+    $("marcador-1").hidden = false;
     return;
   }
-  // Los juegos por rondas con marcador propio (todos menos el duelo clásico y RASTREO).
-  const clave = IDS_JUEGOS.find((j) => !["pajaros", "escritura", "rastreo"].includes(j) && marcador[j]);
-  if (clave) {
-    const ids = Object.keys(marcador[clave]);
-    const id = ids.includes(yoId) ? yoId : ids[0];
-    const dato = marcador[clave][id] || {};
+  // Siempre el mismo formato (nombre y un dato) para que la cabecera no cambie
+  // de forma entre juegos: tu marcador a la izquierda y, si lo hay, el del rival.
+  // Los juegos por rondas traen la puntuación; HÁMSTERS y PALABRAS, las rondas ganadas.
+  const clave = IDS_JUEGOS.find((j) => !["pajaros", "escritura"].includes(j) && marcador[j]);
+  const puntos = clave ? marcador[clave] : null;
+  const ids = Object.keys(puntos || marcador.pajaros || {});
+  if (!ids.length) {
+    ids.push(...Object.keys(jugadores).filter((id) => !(modoFiesta && id === hostId)));
+  }
+  const propio = ids.includes(yoId) ? yoId : ids[0];
+  const rivales = ids.filter((id) => id !== propio);
+  const ficha = (id, extra = "") => {
+    let dato = "&nbsp;";
+    if (puntos) dato = `PUNTUACIÓN <b>${numero(puntos[id]?.puntuacion)}</b>`;
+    else if (marcador.pajaros && id in marcador.pajaros) {
+      dato = `GANADAS <b>${(marcador.pajaros[id] || 0) + (marcador.escritura?.[id] || 0)}</b>`;
+    }
     const nombre = jugadores[id] || marcador.nombre || "JUGADOR";
-    $("marcador-0").innerHTML =
-      `<div class="nombre">${nombreHtml(nombre, id === yoId ? " (tú)" : "")}</div>` +
-      `<div class="detalle">PUNTUACIÓN <b>${numero(dato.puntuacion)}</b></div>`;
-    $("marcador-1").innerHTML =
-      `<div class="nombre">RONDA ${dato.ronda || 0} / ${marcador.necesario || 10}</div>` +
-      (clave === "cajas"
-        ? `<div class="detalle">ACIERTOS <b>${dato.aciertos || 0}</b> · RACHA <b>${dato.racha || 0}</b>` +
-          `${ids.length > 1 ? ` · <b>${ids.length}</b> JUGADORES` : ""}</div>`
-        : `<div class="detalle">${ids.length} JUGADOR(ES)</div>`);
-    return;
-  }
-  const ids = Object.keys(marcador.pajaros || {});
-  [0, 1].forEach((i) => {
-    const id = ids[i];
-    const caja = $(`marcador-${i}`);
-    if (i === 1 && ids.length === 1) {
-      // Jugando solo, el segundo cuadro muestra la ronda en vez de un rival.
-      caja.innerHTML =
-        `<div class="nombre">RONDA ${rondaClasica}</div>` +
-        `<div class="detalle">${modoFiesta ? "1 JUGADOR" : `META <b>${marcador.necesario || 3}</b> ACIERTOS`}</div>`;
-      return;
-    }
-    if (!id || !jugadores[id]) {
-      caja.innerHTML = "";
-      return;
-    }
-    const aves = marcador.pajaros[id] || 0;
-    const letras = marcador.escritura[id] || 0;
-    caja.innerHTML =
-      `<div class="nombre">${nombreHtml(jugadores[id], id === yoId ? " (tú)" : "")}</div>` +
-      `<div class="detalle">HÁMSTERS <b>${aves}</b> · PALABRAS <b>${letras}</b></div>`;
-  });
+    return `<div class="nombre">${nombreHtml(nombre, id === yoId ? " (tú)" : extra)}</div>` +
+      `<div class="detalle">${dato}</div>`;
+  };
+  $("marcador-0").innerHTML = propio ? ficha(propio) : "";
+  // Con más de un rival (pantalla de FIESTA) se resume: el podio da el detalle.
+  $("marcador-1").innerHTML = rivales.length
+    ? ficha(rivales[0], rivales.length > 1 ? ` +${rivales.length - 1}` : "")
+    : "";
+  $("marcador-1").hidden = !rivales.length;
 }
 
 /* ---------- Mensajes del servidor ---------- */
@@ -508,6 +489,9 @@ function manejar(msg) {
 
     case "individual_game_start":
       secuenciaIndividual = true;
+      detenerTimers();
+      marcador = { pajaros: {}, escritura: {}, necesario: 3 };
+      actualizarMarcador();
       $("etiqueta-ronda").textContent = `JUEGO ${msg.indice} / ${msg.total}`;
       $("titulo-juego").textContent = msg.nombre_juego;
       $("contenido").innerHTML = `<div class="panel panel-escena">
@@ -536,16 +520,18 @@ function manejar(msg) {
       break;
 
     case "match_start":
-      marcador = msg.marcador || marcador || { pajaros: {}, escritura: {}, necesario: 3 };
+      // Sin marcador propio (RASTREO) se empieza de cero: nada del juego anterior.
+      marcador = msg.marcador || { pajaros: {}, escritura: {}, necesario: 3 };
       modoPractica = Boolean(msg.practica);
       juegoFiesta = msg.juego_fiesta || juegoFiesta;
       mostrar("pantalla-juego");
       actualizarMarcador();
-      if (msg.modo in MINIJUEGOS || msg.modo === "rastreo") {
+      // En INDIVIDUAL la portada del juego ya salió con individual_game_start.
+      if (!secuenciaIndividual && (msg.modo in MINIJUEGOS || msg.modo === "rastreo")) {
         $("etiqueta-ronda").textContent = "PREPARACIÓN";
         $("titulo-juego").textContent = nombreJuego(msg.modo);
         $("contenido").innerHTML = `<div class="panel panel-escena">
-          <p class="kicker">${secuenciaIndividual ? "INDIVIDUAL" : "FIESTA"} · NUEVA PRUEBA</p>
+          <p class="kicker">${secuenciaIndividual ? "INDIVIDUAL" : eventoSala()} · NUEVA PRUEBA</p>
           <h2 class="panel-titulo">${escapeHtml(nombreJuego(msg.modo))}</h2>
           <p class="pista">Prepara la atención. Cada ronda aparecerá enseguida…</p>
         </div>`;
@@ -620,7 +606,7 @@ function mostrarProgresoVivo(msg) {
 
 function pintarPodiosLobby() {
   const tabla = tablaClasificacion(podioActual);
-  const html = tabla ? `<p class="kicker">PODIO DE LA FIESTA</p>${tabla}` : "";
+  const html = tabla ? `<p class="kicker">PODIO DE LA ${eventoSala()}</p>${tabla}` : "";
   $("podio-lobby").innerHTML = html;
 }
 
@@ -630,6 +616,8 @@ const filaPodioHtml = (fila, i, ganado = "", movimiento = "") =>
   `<span class="quien">${nombreHtml(fila.nombre || "JUGADOR", fila.id === yoId ? " · TÚ" : "")}${ganado}</span>` +
   movimiento +
   `<span class="puntos">${numero(fila.puntuacion)}</span></div>`;
+
+const eventoSala = () => (modoFiesta ? "FIESTA" : "PARTIDA");
 
 function mostrarPodio(msg) {
   detenerTimers();
@@ -641,9 +629,9 @@ function mostrarPodio(msg) {
   antes.forEach((fila, i) => (puestoAnterior[fila.id] = i));
 
   $("podio-kicker").textContent = final
-    ? "PODIO FINAL · FIESTA"
+    ? `PODIO FINAL · ${eventoSala()}`
     : `PODIO · DESPUÉS DE ${msg.nombre_juego || "JUEGO"}`;
-  $("podio-titulo").textContent = final ? "CAMPEONES DE LA FIESTA" : "ASÍ VA LA FIESTA";
+  $("podio-titulo").textContent = final ? `CAMPEONES DE LA ${eventoSala()}` : `ASÍ VA LA ${eventoSala()}`;
 
   const lista = $("lista-podio");
   const posicionesPrevias = {};
@@ -692,7 +680,7 @@ function mostrarPodio(msg) {
   }
 
   $("podio-pie").innerHTML = final
-    ? 'FIN DE LA FIESTA · <button class="boton rojo chico" id="btn-fin-podio">VOLVER AL INICIO</button>'
+    ? `FIN DE LA ${eventoSala()} · <button class="boton rojo chico" id="btn-fin-podio">VOLVER AL INICIO</button>`
     : msg.siguiente
       ? `SIGUIENTE JUEGO: <b>${escapeHtml(msg.siguiente)}</b> · empieza enseguida…`
       : "Fin de la lista · volviendo a la sala…";
@@ -726,7 +714,7 @@ function volverAlSelector(msg) {
   miPuntuacion = null;
   pintarPodiosLobby();
   actualizarLobby();
-  if (esPantalla) {
+  if (esPantalla || !modoFiesta) {
     $("mando-estado").textContent = "El anfitrión elige el siguiente juego…";
     mostrar("pantalla-lobby");
   } else {
