@@ -21,7 +21,9 @@ def probar_aves_varian_entre_rondas() -> None:
 
 def probar_aves_no_repiten_la_cantidad_anterior() -> None:
     for _ in range(40):
-        assert len(clasico.generar_pajaros(3, evitar=11)) != 11
+        assert abs(len(clasico.generar_pajaros(3, evitar=11)) - 11) >= 2
+    # Los rangos se solapan: de un nivel al siguiente la cifra también puede bajar.
+    assert any(len(clasico.generar_pajaros(2, evitar=12)) < 12 for _ in range(40))
     print("Aves: se evita repetir la cantidad de la ronda anterior")
 
 

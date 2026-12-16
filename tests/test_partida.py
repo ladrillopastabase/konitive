@@ -55,14 +55,15 @@ def codigo_letra(letra: str) -> list:
 
 
 def validar_palabras() -> None:
-    assert LONGITUDES_POR_NIVEL == (3, 4, 5, 6, 7, 8, 8, 8)
+    assert LONGITUDES_POR_NIVEL == (3, 5, 7, 8, 9, 10, 11)
+    assert list(LONGITUDES_POR_NIVEL) == sorted(set(LONGITUDES_POR_NIVEL)), "debe crecer en cada ronda"
     for idioma, niveles in PALABRAS.items():
         for largo, palabras in niveles.items():
             assert palabras, f"{idioma}/{largo} está vacío"
             for palabra in palabras:
                 assert re.fullmatch(r"[A-Z]+", palabra), f"Palabra no A-Z: {palabra}"
                 assert len(palabra) == largo, f"{palabra} no mide {largo}"
-    print("Palabras: longitudes 3-8 y solo A-Z, correcto")
+    print("Palabras: longitudes 3-11, crecientes y solo A-Z, correcto")
 
 
 def validar_mensaje(msg: dict) -> None:

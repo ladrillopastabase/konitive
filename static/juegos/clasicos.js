@@ -175,7 +175,7 @@ function mostrarPalabra(msg) {
   cuentaTimer = null;
   $("contenido").innerHTML = `<div class="panel panel-escena flash">
     <p class="kicker">FASE 02 · MEMORIZA</p>
-    <div class="flash-palabra">${escapeHtml(msg.palabra)}</div>
+    <div class="flash-palabra" style="--largo:${String(msg.palabra || "").length}">${escapeHtml(msg.palabra)}</div>
     <p class="pista flash-pista">¡MEMORIZA!</p>
   </div>`;
 }
@@ -227,7 +227,7 @@ function mostrarResultadoRonda(msg) {
         </div>`
       : `<div class="palabra-final">
           <span class="conteo-final-etiqueta">LA PALABRA ERA</span>
-          <div class="palabra-final-texto">${escapeHtml(msg.palabra || "")}</div>
+          <div class="palabra-final-texto" style="--largo:${String(msg.palabra || "").length}">${escapeHtml(msg.palabra || "")}</div>
         </div>`;
 
   $("contenido").innerHTML = `<div class="panel resultado">

@@ -6,8 +6,6 @@ const CLASES_ENTRADA = LADOS_RASTREO.map((lado) => `rastreo-entrada-${lado}`);
 
 // Un desplazamiento a la vez: animar() cancela el temporizador anterior y
 // detenerTimers() retira cualquier clase o sprite que haya quedado.
-const CURVA_RASTREO = "cubic-bezier(0.16, 1, 0.3, 1)";
-
 // Gato pixel-art (12×11), mismo formato que HAMSTER_PIXELES: orejas en punta.
 const GATO_PIXELES = [
   "O..........O",
@@ -34,6 +32,10 @@ function dibujoRastreo(hamster) {
   const [pelo, panza] = hamster ? PELAJES[0] : GATO_PELAJE;
   return `<span class="rastreo-ave" style="--pelo:${pelo};--panza:${panza}">${hamster ? AVE_SVG : GATO_SVG}</span>`;
 }
+
+// Lo que el recién llegado queda a la vista tras la oleada (cabe en la pausa
+// mínima entre oleadas, PAUSA_MINIMA_RASTREO en juego/rastreo.py).
+const VISTA_ENTRADA_RASTREO = 0.25;
 
 const AnimationController = {
   temporizador: null,
@@ -70,26 +72,28 @@ const AnimationController = {
       this.temporizador = null;
     }, duracion * 1000);
     if (duracion <= 0 || typeof tablero.animate !== "function") return;
-    // Salir y volver ocurren en turnos distintos: el hámster que sale pasa
-    // un turno fuera y los que entran son los que salieron antes.
-    if (Number.isInteger(movimiento.salida) && celdas[movimiento.salida]) {
-      this.animarSalida(tablero, celdas[movimiento.salida], movimiento.lado, duracion);
-    }
-    (Array.isArray(movimiento.entran) ? movimiento.entran : []).forEach((i) => {
-      if (Number.isInteger(i) && celdas[i]) this.animarEntrada(tablero, celdas[i], i, duracion);
-    });
+    // Una oleada: entra uno por el borde (el hámster que salió antes, o un
+    // gato) y empuja la línea; el del otro extremo sale. Todo a paso constante.
+    const indices = afectadas.map((celda) => celdas.indexOf(celda));
+    if (movimiento.lado === "derecha" || movimiento.lado === "abajo") indices.reverse();
+    const entrada = indices[0];
+    const salida = indices[indices.length - 1];
+    const entraHamster = Array.isArray(movimiento.entran) && movimiento.entran.includes(entrada);
+    const saleHamster = movimiento.salida === salida;
+    this.animarSalida(tablero, celdas[salida], movimiento.lado, duracion, saleHamster);
+    this.animarEntrada(tablero, celdas[entrada], movimiento.lado, duracion, entraHamster);
   },
-  sprite(tablero, celda, fotogramas, duracion) {
+  sprite(tablero, celda, fotogramas, duracion, hamster) {
     const sprite = document.createElement("span");
     sprite.className = "rastreo-hamster";
-    sprite.innerHTML = dibujoRastreo(true);
+    sprite.innerHTML = dibujoRastreo(hamster);
     sprite.style.left = `${celda.offsetLeft}px`;
     sprite.style.top = `${celda.offsetTop}px`;
     sprite.style.width = `${celda.offsetWidth}px`;
     sprite.style.height = `${celda.offsetHeight}px`;
     tablero.appendChild(sprite);
     const animacion = sprite.animate(fotogramas, {
-      duration: duracion * 2000, fill: "forwards", easing: "linear",
+      duration: duracion * 1000, fill: "forwards", easing: "linear",
     });
     const par = [sprite, animacion];
     this.sprites.push(par);
@@ -98,54 +102,40 @@ const AnimationController = {
       this.sprites = this.sprites.filter((p) => p !== par);
     }).catch(() => {});
   },
-  pasos(tablero, celda) {
+  // Un paso de casilla en el sentido del empuje.
+  empuje(tablero, celda, lado) {
     const estilo = getComputedStyle(tablero);
-    return [
-      celda.offsetWidth + (parseFloat(estilo.columnGap) || 0),
-      celda.offsetHeight + (parseFloat(estilo.rowGap) || 0),
-    ];
+    const x = celda.offsetWidth + (parseFloat(estilo.columnGap) || 0);
+    const y = celda.offsetHeight + (parseFloat(estilo.rowGap) || 0);
+    return { izquierda: [x, 0], derecha: [-x, 0], arriba: [0, y], abajo: [0, -y] }[lado];
   },
   reducido: () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  // Sale empujado por la línea, a su mismo ritmo, y se desvanece fuera del borde.
-  animarSalida(tablero, origen, lado, duracion) {
-    const [pasoX, pasoY] = this.pasos(tablero, origen);
-    const [dx, dy] = {
-      izquierda: [pasoX, 0], derecha: [-pasoX, 0],
-      arriba: [0, pasoY], abajo: [0, -pasoY],
-    }[lado];
+  // El del extremo sale empujado por la línea, a su mismo ritmo, y se desvanece.
+  animarSalida(tablero, origen, lado, duracion, hamster) {
+    const [dx, dy] = this.empuje(tablero, origen, lado);
     const fotogramas = this.reducido()
       ? [{ opacity: 1 }, { opacity: 0 }]
       : [
-          { transform: "translate(0px, 0px)", opacity: 1, offset: 0, easing: CURVA_RASTREO },
-          { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: .5, easing: "ease-in" },
-          { transform: `translate(${dx * 1.6}px, ${dy * 1.6}px)`, opacity: 0, offset: 1 },
+          { transform: "translate(0px, 0px)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 },
         ];
-    this.sprite(tablero, origen, fotogramas, duracion);
+    this.sprite(tablero, origen, fotogramas, duracion, hamster);
   },
-  // Vuelve despacio desde el borde más cercano a su nueva casilla.
-  animarEntrada(tablero, destino, indice, duracion) {
-    const [pasoX, pasoY] = this.pasos(tablero, destino);
-    const col = indice % 4;
-    const fila = Math.floor(indice / 4);
-    const borde = [
-      [col, "izquierda"], [3 - col, "derecha"],
-      [fila, "arriba"], [2 - fila, "abajo"],
-    ].sort((a, b) => a[0] - b[0])[0][1];
-    const [dx, dy] = {
-      izquierda: [-pasoX - destino.offsetLeft, 0],
-      derecha: [tablero.clientWidth + pasoX - destino.offsetLeft - destino.offsetWidth, 0],
-      arriba: [0, -pasoY - destino.offsetTop],
-      abajo: [0, tablero.clientHeight + pasoY - destino.offsetTop - destino.offsetHeight],
-    }[borde];
+  // El que entra llega desde fuera del borde con la línea, se ve un momento
+  // en su casilla y se tapa con «?».
+  animarEntrada(tablero, destino, lado, duracion, hamster) {
+    const [dx, dy] = this.empuje(tablero, destino, lado);
+    const total = duracion + VISTA_ENTRADA_RASTREO;
+    const llegada = duracion / total;
     const fotogramas = this.reducido()
-      ? [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 0 }]
+      ? [{ opacity: 0 }, { opacity: 1, offset: llegada }, { opacity: 0 }]
       : [
-          { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, offset: 0, easing: "linear" },
-          { transform: `translate(${dx * .85}px, ${dy * .85}px)`, opacity: 1, offset: .12, easing: CURVA_RASTREO },
-          { transform: "translate(0px, 0px)", opacity: 1, offset: .8 },
-          { transform: "translate(0px, 0px)", opacity: 0, offset: 1 },
+          { transform: `translate(${-dx}px, ${-dy}px)`, opacity: 0 },
+          { transform: `translate(${-dx * .6}px, ${-dy * .6}px)`, opacity: 1, offset: llegada * .4 },
+          { transform: "translate(0px, 0px)", opacity: 1, offset: llegada },
+          { transform: "translate(0px, 0px)", opacity: 0 },
         ];
-    this.sprite(tablero, destino, fotogramas, duracion);
+    this.sprite(tablero, destino, fotogramas, total, hamster);
   },
 };
 

@@ -32,9 +32,11 @@ from arbitro.nucleo import (
 )
 
 
-# Cantidad de aves por nivel: un rango aleatorio para que no se repita la
-# misma cifra en cada ronda. Los niveles siguen subiendo de dificultad.
-RANGOS_PAJAROS = ((5, 8), (7, 11), (10, 14), (13, 16), (16, 18))
+# Cantidad de aves por nivel: rangos anchos que se solapan, así la cifra
+# puede bajar de una ronda a otra y no se adivina. Cada nivel sube el techo.
+RANGOS_PAJAROS = ((5, 10), (5, 12), (6, 14), (7, 16), (8, 18))
+# La nueva cantidad se aleja al menos esto de la ronda anterior.
+DISTANCIA_MINIMA_PAJAROS = 2
 # Niveles que se adelantan en fiesta con dificultad (fácil, normal, difícil):
 # hay 5 niveles de aves y de largo de palabra.
 SALTOS_DIFICULTAD = (0, 1, 3)
@@ -49,17 +51,16 @@ TIEMPO_FLASH_PALABRA = 0.8
 def generar_pajaros(nivel: int, evitar: int | None = None) -> list[dict]:
     """Aves quietas o con saltitos cortos y desplazamiento mínimo.
 
-    La cantidad sale de un rango aleatorio del nivel y no repite `evitar`
-    (la cantidad de la ronda anterior) cuando se indica.
+    La cantidad sale de un rango aleatorio del nivel y queda lejos de
+    `evitar` (la cantidad de la ronda anterior) cuando se indica.
     """
     indice = min(nivel - 1, len(RANGOS_PAJAROS) - 1)
     minimo, maximo = RANGOS_PAJAROS[indice]
-    cantidad = random.randint(minimo, maximo)
-    if evitar is not None:
-        for _ in range(12):
-            if cantidad != evitar:
-                break
-            cantidad = random.randint(minimo, maximo)
+    opciones = [
+        n for n in range(minimo, maximo + 1)
+        if evitar is None or abs(n - evitar) >= DISTANCIA_MINIMA_PAJAROS
+    ]
+    cantidad = random.choice(opciones or [n for n in range(minimo, maximo + 1) if n != evitar])
     probabilidad = PROBABILIDAD_SALTO[min(nivel - 1, len(PROBABILIDAD_SALTO) - 1)]
     aves: list[dict] = []
     # Niveles 1-3: hámsters grandes y pocos; desde el 4, más chicos y juntos.

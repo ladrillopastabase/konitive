@@ -79,14 +79,15 @@ async def probar_individual() -> None:
                 for malo in (True, -1, "3"):
                     await cliente.enviar({"type": "gente_answer", "ronda": ronda, "respuesta": malo})
                 await cliente.enviar({"type": "gente_answer", "ronda": 99, "respuesta": total(show)})
-            respuesta = total(show) + (1 if ronda == 2 else 0)
+            respuesta = total(show) + (3 if ronda == 2 else 0)
             await cliente.enviar({"type": "gente_answer", "ronda": ronda, "respuesta": respuesta})
             vistos += 1
         await asyncio.sleep(0.01)
 
     datos = (await cliente.esperar("individual_summary"))["resumen"]["gente"]
     assert datos["rondas"] == RONDAS_MINI["gente"], datos
-    assert datos["aciertos"] == RONDAS_MINI["gente"] - 1 and datos["errores"] == 1, datos
+    # 3 personas de diferencia = 3 errores (5 s cada uno).
+    assert datos["aciertos"] == RONDAS_MINI["gente"] - 1 and datos["errores"] == 3, datos
     assert len(cliente.de_tipo("gente_feedback")) == RONDAS_MINI["gente"]
     assert len(cliente.de_tipo("gente_hide")) == RONDAS_MINI["gente"]
     resultados = cliente.de_tipo("gente_result")
@@ -94,7 +95,7 @@ async def probar_individual() -> None:
     await cliente.cerrar()
     while servidor.salas:
         await asyncio.sleep(0.01)
-    print("Individual: un error contado, entradas inválidas ignoradas")
+    print("Individual: un error por persona de diferencia, entradas inválidas ignoradas")
 
 
 async def probar_fiesta_sin_secretos() -> None:

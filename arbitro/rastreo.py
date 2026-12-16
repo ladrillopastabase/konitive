@@ -24,6 +24,9 @@ from arbitro.nucleo import (
 TIEMPO_IDENTIFICACION = 12.0
 PAUSA_ENTRE_RONDAS = nucleo.TIEMPO_RESULTADO
 
+# Segundos entre tapar el tablero y la primera oleada.
+PAUSA_TRAS_TAPAR = 1.2
+
 
 def resumen_rastreo_individual(sala: Sala) -> dict:
     """Indicadores finales calculados desde lo acumulado en la sala."""
@@ -189,6 +192,10 @@ async def bucle_rastreo(sala: Sala) -> None:
                 return
 
             await sala.difundir({"type": "rastreo_hide", "ronda": ronda})
+            # Con el tablero ya tapado, un respiro antes de la primera oleada.
+            await nucleo.pausa(sala, PAUSA_TRAS_TAPAR)
+            if sala.cancelada:
+                return
             total = len(plan["movimientos"])
             for indice, movimiento in enumerate(plan["movimientos"], start=1):
                 if sala.cancelada:

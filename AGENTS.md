@@ -24,7 +24,7 @@ de cambiar algo, otra vez.
 | `static/desgloses.js` | `numero()` (máximo 2 decimales) y `textoDesglose()`. |
 | `static/juegos/*.js` | Un archivo por juego. `minijuegos.js` tiene el flujo común y `registrarMini`. |
 | `static/app.js` | Portada, selector, lobby, podio y el `switch` de mensajes de sala. Se carga el último. |
-| `static/estilos.css` | Todo el CSS, con secciones por juego. |
+| `static/estilos.css` | Todo el CSS, con secciones por juego. Colores, `--fs-*` (texto), `--sombra-*` y `--v-*` (espacios) son tokens en `:root`: úsalos en vez de valores sueltos. |
 | `tests/` | Un script por área, más `apoyo.py` (servidor de prueba y `Cliente`) y `correr.py`. |
 
 ## Cómo fluye una ronda

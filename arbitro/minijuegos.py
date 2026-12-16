@@ -369,7 +369,8 @@ async def manejar_respuesta_mini(
                 return
             acepta = respuesta == reto["total"]
             if not acepta:
-                progreso["fallos"] += 1
+                # CONTAR GENTE: un error (5 s) por cada persona de diferencia.
+                progreso["fallos"] += abs(respuesta - reto["total"]) if juego == "gente" else 1
             await _feedback_privado(sala, jugador, juego, acepta)
         elif juego == "ppt":
             # Solo se acepta una mano válida (en minúsculas); el rival nunca

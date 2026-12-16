@@ -31,6 +31,18 @@ PALABRAS: dict[str, dict[int, tuple[str, ...]]] = {
             "ESTRELLA", "HOSPITAL", "AVENTURA", "CABALLOS", "PELICULA",
             "MAQUINAS", "SERVICIO", "HISTORIA", "LIBRERIA",
         ),
+        9: (
+            "MARIPOSAS", "CHOCOLATE", "BICICLETA", "PRIMAVERA",
+            "ELEFANTES", "TELEFONOS", "CARRETERA", "PANADERIA",
+        ),
+        10: (
+            "AEROPUERTO", "ESCRITORIO", "PERIODISTA", "COMPUTADOR",
+            "CUMPLEANOS", "TELEVISION", "ZANAHORIAS",
+        ),
+        11: (
+            "HELICOPTERO", "DICCIONARIO", "MATEMATICAS", "UNIVERSIDAD",
+            "MARAVILLOSO", "BIBLIOTECAS",
+        ),
     },
     "en": {
         3: ("SUN", "CAT", "DOG", "SKY", "CUP", "BOX", "KEY", "RUN", "HAT", "PEN"),
@@ -51,11 +63,24 @@ PALABRAS: dict[str, dict[int, tuple[str, ...]]] = {
             "SUNLIGHT", "ELEPHANT", "NOTEBOOK", "SANDWICH",
             "AIRPLANE", "MOUNTAIN", "CALENDAR", "FESTIVAL",
         ),
+        9: (
+            "BUTTERFLY", "CHOCOLATE", "TELEPHONE", "DANGEROUS",
+            "WONDERFUL", "BEAUTIFUL", "CROCODILE", "DIRECTION",
+        ),
+        10: (
+            "BASKETBALL", "STRAWBERRY", "BACKGROUND", "TELEVISION",
+            "LIGHTHOUSE", "UNIVERSITY",
+        ),
+        11: (
+            "WATERMELONS", "INFORMATION", "EXPLANATION", "PHOTOGRAPHY",
+            "BUTTERFLIES", "CELEBRATION",
+        ),
     },
 }
 
-# La longitud crece con cada ronda de escritura y se mantiene en 8.
-LONGITUDES_POR_NIVEL = (3, 4, 5, 6, 7, 8, 8, 8)
+# La longitud crece en cada ronda: a saltos al principio (se nota aunque se
+# jueguen solo 3 rondas) y de a una letra después, hasta 11.
+LONGITUDES_POR_NIVEL = (3, 5, 7, 8, 9, 10, 11)
 
 
 def palabra_para(nivel: int, usadas: set[str] | None = None) -> str:

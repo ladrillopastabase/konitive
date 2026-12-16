@@ -5,11 +5,12 @@
 const PERSONA_SVG = `<svg viewBox="0 0 20 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
   <circle cx="10" cy="6" r="4.5"/><path d="M10 11v15M3 21l7-6 7 6M10 26l-6 12M10 26l6 12"/></g></svg>`;
 const CASA_SVG = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M8 42h84v56H8z" fill="var(--papel-oscuro)"/>
-  <path d="M2 44 50 3l48 41z" fill="var(--rosa)"/>
-  <path d="M40 64h20v34H40z" fill="var(--papel-claro)"/>
-  <path d="M8 42h84v56H8zM2 44 50 3l48 41zM40 64h20v34H40z" fill="none" stroke="var(--tinta)"
-    stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+  <path d="M8 42h84v58H8z" fill="var(--papel-oscuro)"/>
+  <path d="M40 64h20v36H40z" fill="var(--papel-claro)"/>
+  <path d="M8 42v58h84V42M40 100V64h20v36" fill="none" stroke="var(--tinta)"
+    stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+  <path d="M3 42 50 3l47 39z" fill="var(--rosa)" stroke="var(--tinta)" stroke-width="2.5"
+    stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 
 function personasGenteHtml(cantidad) {
   return `<div class="gente-persona">${PERSONA_SVG}</div>`.repeat(Math.max(0, cantidad));

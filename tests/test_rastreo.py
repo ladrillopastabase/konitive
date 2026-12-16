@@ -44,7 +44,8 @@ def probar_rastreo_no_duplica_ni_pierde_hamsters_tras_200_entradas():
         finales.update(pos.values())
     assert finales <= set(range(12))
 
-def probar_hamster_no_reaparece_en_casilla_que_dejo_el_otro():
+def probar_hamster_vuelve_entrando_por_el_borde_de_la_linea():
+    from juego.rastreo import indices_linea
     casos = 0
     for semilla in range(200):
         rng = random.Random(semilla)
@@ -52,25 +53,47 @@ def probar_hamster_no_reaparece_en_casilla_que_dejo_el_otro():
         tablero.inicializar()
         sistema, spawner = MovementSystem(tablero, hamsters), CatSpawner(rng)
         for _ in range(12):
-            antes = set(hamsters.posiciones(tablero).values())
             lado, linea = spawner.siguiente()
             resultado = sistema.aplicar(lado, linea)
+            entrada = indices_linea(lado, linea)[0]
             for celda in resultado["entran"]:
                 casos += 1
-                assert celda not in antes, (
-                    f"semilla {semilla}: reapareció en {celda}, una casilla recién dejada"
-                )
+                # Entra empujando la línea: aparece en su primera casilla.
+                assert celda == entrada and tablero.get(celda) in HAMSTERS
+            if not resultado["entran"]:
+                assert tablero.get(entrada) == "G"
     assert casos > 0
 
-def probar_hamster_pasa_un_turno_fuera_y_al_final_estan_los_dos():
-    for semilla in range(100):
-        plan = GameManager.generar("experto", semilla=semilla)
-        movimientos = plan["movimientos"]
-        assert len(set(plan["final"].values())) == 2
-        for anterior, actual in zip(movimientos, movimientos[1:-1]):
-            # no sale y vuelve en el mismo turno: vuelve en el siguiente
-            assert len(actual["entran"]) == (anterior["salida"] is not None)
-        assert not movimientos[0]["entran"]
+def probar_oleadas_un_hamster_por_vez_en_el_borde():
+    from juego.rastreo import indices_linea
+    salidas_vistas = dos_fuera = 0
+    for nivel in NIVELES:
+        for semilla in range(200):
+            plan = GameManager.generar(nivel, semilla=semilla)
+            movimientos = plan["movimientos"]
+            assert len(movimientos) >= 7
+            assert len(set(plan["final"].values())) == 2
+            # La última oleada es un gato que no expulsa a ningún hámster.
+            assert not movimientos[-1]["entran"] and movimientos[-1]["salida"] is None
+            fuera = []  # (oleada, casilla de salida), en orden de salida
+            salidas = 0
+            for i, m in enumerate(movimientos):
+                # En una oleada, o sale un hámster o entra uno: nunca ambos.
+                assert not (m["entran"] and m["salida"] is not None)
+                if m["entran"]:
+                    assert fuera, "entra un hámster sin que haya salido uno"
+                    oleada, casilla = fuera.pop(0)
+                    assert i - oleada >= 2, "vuelve sin esperar fuera una oleada"
+                    assert m["entran"] == [indices_linea(m["lado"], m["linea"])[0]]
+                    assert m["entran"][0] != casilla, "vuelve por donde salió"
+                if m["salida"] is not None:
+                    fuera.append((i, m["salida"]))
+                    salidas += 1
+                    dos_fuera += len(fuera) == 2
+            assert not fuera
+            assert salidas <= NIVELES[nivel]["salidas"]
+            salidas_vistas += salidas
+    assert salidas_vistas > 0 and dos_fuera > 0
 
 def probar_dificultad_sigue_subiendo_despues_de_experto():
     from juego.rastreo import extra_para_ronda
@@ -79,18 +102,19 @@ def probar_dificultad_sigue_subiendo_despues_de_experto():
     base = GameManager.generar("experto", semilla=1)["parametros"]
     mas = GameManager.generar("experto", semilla=1, extra=2)["parametros"]
     assert mas["entradas"] > base["entradas"]
-    assert mas["intervalo"] < base["intervalo"] and mas["animacion"] < base["animacion"]
+    assert mas["intervalo"] == base["intervalo"] and mas["animacion"] == base["animacion"]
 
 def probar_cuatro_niveles_con_parametros_independientes():
     assert tuple(NIVELES) == ("facil", "normal", "dificil", "experto")
-    claves = {"observacion", "movimiento", "entradas", "intervalo", "animacion"}
+    claves = {"observacion", "movimiento", "entradas", "intervalo", "animacion", "salidas"}
     for parametros in NIVELES.values():
         assert set(parametros) == claves
     assert NIVELES["facil"]["entradas"] < NIVELES["experto"]["entradas"]
     assert NIVELES["facil"]["animacion"] > NIVELES["experto"]["animacion"]
     for parametros in NIVELES.values():
         assert parametros["entradas"] * parametros["intervalo"] <= parametros["movimiento"]
-        assert parametros["intervalo"] >= 2 * parametros["animacion"]
+        assert parametros["intervalo"] >= parametros["animacion"] + 0.5
+        assert parametros["entradas"] >= 7 and parametros["observacion"] <= 3
 
 def probar_nivel_para_ronda_escala_y_top():
     from juego.rastreo import nivel_para_ronda
@@ -157,7 +181,7 @@ def probar_rastreo_deslizamiento_suave_de_linea():
     css = (BASE / "static/estilos.css").read_text(encoding="utf-8")
     bloque = css[css.index("/* Un paso exacto de casilla"):css.index("/* Triángulos:")]
     assert "steps(1, end)" not in bloque
-    assert "cubic-bezier(0.16, 1, 0.3, 1)" in bloque
+    assert "animation-timing-function: linear" in bloque  # velocidad constante
     assert "var(--rastreo-duracion" in bloque
     assert "outline: 3px solid var(--rosa-borde)" in bloque
     for lado in ("izquierda", "derecha", "arriba", "abajo"):
@@ -167,9 +191,12 @@ def probar_rastreo_deslizamiento_suave_de_linea():
     assert "rastreo-aviso-reducido" in media
 
 def probar_rastreo_salida_y_reaparicion_en_el_plan():
-    plan = GameManager.generar("normal", semilla=3)
-    movimientos = plan["movimientos"]
-    assert any(m["entran"] for m in movimientos)
+    # La primera semilla con un hámster que sale y vuelve.
+    movimientos = next(
+        plan["movimientos"]
+        for plan in (GameManager.generar("normal", semilla=n) for n in range(100))
+        if any(m["entran"] for m in plan["movimientos"])
+    )
     for movimiento in movimientos:
         assert set(movimiento) == {"lado", "linea", "duracion", "salida", "entran"}
         assert movimiento["salida"] is None or 0 <= movimiento["salida"] < CELDAS
@@ -361,8 +388,8 @@ async def main():
     probar_tablero_arranca_con_10_gatos_y_2_hamsters()
     probar_desplazamientos_en_los_cuatro_lados()
     probar_rastreo_no_duplica_ni_pierde_hamsters_tras_200_entradas()
-    probar_hamster_no_reaparece_en_casilla_que_dejo_el_otro()
-    probar_hamster_pasa_un_turno_fuera_y_al_final_estan_los_dos()
+    probar_hamster_vuelve_entrando_por_el_borde_de_la_linea()
+    probar_oleadas_un_hamster_por_vez_en_el_borde()
     probar_dificultad_sigue_subiendo_despues_de_experto()
     probar_cuatro_niveles_con_parametros_independientes()
     probar_nivel_para_ronda_escala_y_top()

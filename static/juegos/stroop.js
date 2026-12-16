@@ -1,17 +1,18 @@
 /* STROOP: se nombra el color de la tinta, no lo que dice la palabra. */
 "use strict";
 
+// Las tintas son tokens de estilos.css (--stroop-*): se cambian solo allí.
 const COLOR_HEX = {
-  rojo: "#d33827",
-  azul: "#1d4ed8",
-  verde: "#246b58",
-  amarillo: "#a87300",
+  rojo: "var(--stroop-rojo)",
+  azul: "var(--stroop-azul)",
+  verde: "var(--stroop-verde)",
+  amarillo: "var(--stroop-amarillo)",
 };
 
 registrarMini("stroop", {
   visual: (datos) =>
     datos.tinta
-      ? `<div class="stroop-palabra" style="color:${COLOR_HEX[datos.tinta] || "#1c1a17"}">${escapeHtml((datos.palabra || "").toUpperCase())}</div>`
+      ? `<div class="stroop-palabra" style="color:${COLOR_HEX[datos.tinta] || "var(--tinta)"}">${escapeHtml((datos.palabra || "").toUpperCase())}</div>`
       : "",
   estimulo(msg) {
     return [
@@ -40,5 +41,5 @@ registrarMini("stroop", {
     opcionesUnicas("stroop", "color", msg.ronda);
   },
   correcta: (reto) =>
-    `<div class="mini-respuesta">LA TINTA ERA <b style="color:${COLOR_HEX[reto.tinta] || "#1c1a17"}">${escapeHtml((reto.tinta || "").toUpperCase())}</b></div>`,
+    `<div class="mini-respuesta">LA TINTA ERA <b style="color:${COLOR_HEX[reto.tinta] || "var(--tinta)"}">${escapeHtml((reto.tinta || "").toUpperCase())}</b></div>`,
 });

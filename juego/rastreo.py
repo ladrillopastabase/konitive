@@ -1,9 +1,12 @@
 """Tablero y movimientos del minijuego «Rastreo de Hámsters».
 
 El tablero es de 3 filas por 4 columnas: diez gatos y dos hámsters. Cada
-entrada empuja una línea completa hacia el lado opuesto; si lo expulsado era
-un hámster, pasa un turno fuera y vuelve en otra celda en la entrada
-siguiente. Al terminar siempre están los dos.
+movimiento es una oleada: alguien entra por un borde y empuja la línea entera
+hacia el lado opuesto, y el del otro extremo sale. Normalmente entra un gato.
+Un hámster que sale espera fuera al menos una oleada y vuelve por cualquier
+borde menos la casilla por la que salió. Pueden estar los dos fuera, pero en
+cada oleada solo un hámster se mueve por el borde (sale o entra, nunca ambos).
+La última oleada es siempre un gato que no expulsa a nadie: al final están los dos.
 """
 from __future__ import annotations
 
@@ -47,58 +50,41 @@ class HamsterManager:
                 halladas[valor] = indice
         return halladas
 
-    def regenerar(
-        self, tablero: BoardManager, hamster: str, vedadas: set[int] | None = None
-    ) -> int:
-        """Reintroduce un hámster que estaba fuera sin pisar al otro.
 
-        ``vedadas`` incluye las casillas que los hámsters ocupaban antes del
-        desplazamiento y la línea que se está moviendo: el sprite que vuelve
-        no debe aparecer justo donde el otro acababa de estar.
-        """
-        excluidas = set(self.posiciones(tablero).values()) | (vedadas or set())
-        destino = self.rng.choice([i for i in range(CELDAS) if i not in excluidas])
-        tablero.set(destino, hamster)
-        return destino
+def indices_linea(lado: str, linea: int) -> list[int]:
+    """Casillas de la línea en el sentido del empuje: [entrada, ..., salida]."""
+    if lado == "izquierda":
+        return [linea * COLUMNAS + c for c in range(COLUMNAS)]
+    if lado == "derecha":
+        return [linea * COLUMNAS + c for c in range(COLUMNAS - 1, -1, -1)]
+    if lado == "arriba":
+        return [f * COLUMNAS + linea for f in range(FILAS)]
+    if lado == "abajo":
+        return [f * COLUMNAS + linea for f in range(FILAS - 1, -1, -1)]
+    raise ValueError(f"Lado desconocido: {lado}")
 
 
 class MovementSystem:
-    """Desplaza líneas. Un hámster expulsado queda fuera un turno entero y
-    vuelve en la entrada siguiente; en la última vuelve en el mismo turno,
-    para que al final siempre estén los dos."""
+    """Desplaza líneas. Un hámster expulsado queda en ``fuera``; entra él (en
+    vez de un gato) cuando se llama a ``aplicar`` con ``vuelve=True``."""
 
     def __init__(self, tablero: BoardManager, hamsters: HamsterManager) -> None:
         self.tablero = tablero
         self.hamsters = hamsters
         self.fuera: list[str] = []
 
-    def aplicar(self, lado: str, linea: int, ultimo: bool = False) -> dict:
-        if lado == "izquierda":
-            indices = [linea * COLUMNAS + c for c in range(COLUMNAS)]
-        elif lado == "derecha":
-            indices = [linea * COLUMNAS + c for c in range(COLUMNAS - 1, -1, -1)]
-        elif lado == "arriba":
-            indices = [f * COLUMNAS + linea for f in range(FILAS)]
-        elif lado == "abajo":
-            indices = [f * COLUMNAS + linea for f in range(FILAS - 1, -1, -1)]
-        else:
-            raise ValueError(f"Lado desconocido: {lado}")
-
+    def aplicar(self, lado: str, linea: int, vuelve: bool = True) -> dict:
+        indices = indices_linea(lado, linea)
         entrada, salida = indices[0], indices[-1]
         expulsado = self.tablero.get(salida)
-        vedadas = set(self.hamsters.posiciones(self.tablero).values()) | set(indices)
         for i in range(len(indices) - 1, 0, -1):
             self.tablero.set(indices[i], self.tablero.get(indices[i - 1]))
-        self.tablero.set(entrada, "G")
-
-        # Vuelven los que salieron el turno anterior (no el recién expulsado).
-        vuelven = self.fuera
-        self.fuera = []
+        # Entra el hámster que esperaba fuera si le toca; si no, un gato.
+        regresa = self.fuera.pop(0) if vuelve and self.fuera else None
+        self.tablero.set(entrada, regresa or "G")
         if expulsado in HAMSTERS:
             self.fuera.append(expulsado)
-        if ultimo:
-            vuelven, self.fuera = vuelven + self.fuera, []
-        entran = [self.hamsters.regenerar(self.tablero, h, vedadas) for h in vuelven]
+        entran = [entrada] if regresa else []
 
         return {
             "lado": lado,
@@ -113,33 +99,43 @@ class CatSpawner:
     def __init__(self, rng: random.Random) -> None:
         self.rng = rng
 
-    def siguiente(self) -> tuple[str, int]:
-        lado = self.rng.choice(LADOS)
-        linea = self.rng.randrange(FILAS if lado in ("izquierda", "derecha") else COLUMNAS)
-        return lado, linea
+    def siguiente(self, valida=None) -> tuple[str, int]:
+        """Lado y línea al azar; con ``valida(indices)`` solo una que la cumpla."""
+        opciones = [
+            (lado, linea)
+            for lado in LADOS
+            for linea in range(FILAS if lado in ("izquierda", "derecha") else COLUMNAS)
+        ]
+        if valida:
+            opciones = [o for o in opciones if valida(indices_linea(*o))] or opciones
+        return self.rng.choice(opciones)
 
 
 RONDAS_RASTREO = 6
 NIVEL_ORDEN = ("facil", "normal", "dificil", "experto")
 
-# observación y movimiento en segundos; animación es la duración de cada
-# entrada. El hámster que sale o vuelve tarda el doble: intervalo >= 2 × animación.
+# observación y movimiento en segundos; animación es lo que tarda cada oleada
+# en deslizarse (a velocidad constante). Tras ella, el que entró se ve un
+# momento: intervalo >= animación + PAUSA_MINIMA_RASTREO. «salidas» es el
+# máximo de hámsters que salen (y vuelven) en la ronda.
+PAUSA_MINIMA_RASTREO = 0.5
+OLEADAS_MINIMAS = 7
 NIVELES = {
     "facil": {
-        "observacion": 6.0, "movimiento": 6.0, "entradas": 4,
-        "intervalo": 1.5, "animacion": 0.55,
+        "observacion": 3.0, "movimiento": 13.0, "entradas": 7,
+        "intervalo": 1.8, "animacion": 1.2, "salidas": 1,
     },
     "normal": {
-        "observacion": 5.0, "movimiento": 8.0, "entradas": 6,
-        "intervalo": 1.3, "animacion": 0.45,
+        "observacion": 2.5, "movimiento": 13.0, "entradas": 8,
+        "intervalo": 1.6, "animacion": 1.1, "salidas": 1,
     },
     "dificil": {
-        "observacion": 4.0, "movimiento": 10.0, "entradas": 9,
-        "intervalo": 1.1, "animacion": 0.38,
+        "observacion": 2.0, "movimiento": 15.0, "entradas": 10,
+        "intervalo": 1.5, "animacion": 1.0, "salidas": 2,
     },
     "experto": {
-        "observacion": 3.0, "movimiento": 12.0, "entradas": 12,
-        "intervalo": 1.0, "animacion": 0.32,
+        "observacion": 1.5, "movimiento": 17.0, "entradas": 12,
+        "intervalo": 1.4, "animacion": 0.9, "salidas": 2,
     },
 }
 EXTRA_MAXIMO = 4  # rondas más allá de experto que siguen endureciendo
@@ -204,12 +200,11 @@ class GameManager:
         self, nivel: str = "normal", semilla: int | None = None, extra: int = 0
     ) -> None:
         self.parametros = dict(DifficultyManager.obtener(nivel))
-        if extra:
-            factor = 0.9 ** extra
-            self.parametros["entradas"] += 2 * extra
-            self.parametros["intervalo"] = round(self.parametros["intervalo"] * factor, 2)
-            self.parametros["animacion"] = round(self.parametros["animacion"] * factor, 2)
+        # Más allá de experto solo suben las oleadas: la velocidad no cambia.
+        self.parametros["entradas"] += 2 * extra
+        self.parametros["movimiento"] += 2 * extra * self.parametros["intervalo"]
         rng = random.Random(semilla)
+        self.rng = rng
         self.tablero = BoardManager(rng)
         self.hamsters = HamsterManager(rng)
         self.movimiento = MovementSystem(self.tablero, self.hamsters)
@@ -219,6 +214,10 @@ class GameManager:
         self.movimientos: list[dict] = []
         self.final: dict[str, int] = {}
         self._entradas = 0
+        self._salidas = 0
+        # Por cada hámster fuera (mismo orden que movimiento.fuera): la oleada
+        # desde la que puede volver y la casilla por la que salió.
+        self._pendientes: list[tuple[int, int]] = []
 
     def fase_actual(self) -> str:
         if self.final:
@@ -231,9 +230,33 @@ class GameManager:
         if self._entradas >= self.parametros["entradas"]:
             self.final = dict(self.hamsters.posiciones(self.tablero))
             return None
-        lado, linea = self.spawner.siguiente()
-        ultimo = self._entradas + 1 == self.parametros["entradas"]
-        resultado = self.movimiento.aplicar(lado, linea, ultimo)
+        oleada = self._entradas + 1
+        total = self.parametros["entradas"]
+        tablero = self.tablero
+        no_expulsa = lambda indices: tablero.get(indices[-1]) not in HAMSTERS
+        # Oleadas que quedan antes de la última (que siempre es un gato).
+        quedan = total - oleada
+        pendientes = self._pendientes
+        if pendientes and (oleada >= pendientes[0][0] or quedan <= len(pendientes)):
+            # Vuelve el primero que salió: por un borde distinto de su salida y
+            # sin expulsar al otro en la misma oleada.
+            salio_por = pendientes.pop(0)[1]
+            lado, linea = self.spawner.siguiente(
+                lambda indices: no_expulsa(indices) and indices[0] != salio_por
+            )
+            resultado = self.movimiento.aplicar(lado, linea, vuelve=True)
+        else:
+            # Puede salir uno si quedan salidas y hay oleadas para que todos
+            # los de fuera esperen una y vuelvan antes de la última.
+            puede_salir = (
+                self._salidas < self.parametros["salidas"]
+                and quedan - 2 >= len(pendientes) + 1
+            )
+            lado, linea = self.spawner.siguiente(None if puede_salir else no_expulsa)
+            resultado = self.movimiento.aplicar(lado, linea, vuelve=False)
+            if resultado["salida"] is not None:
+                self._salidas += 1
+                pendientes.append((oleada + self.rng.randint(2, 3), resultado["salida"]))
         # La pantalla necesita por dónde se va un hámster y dónde vuelven los
         # que estaban fuera; nunca el id interno, que no cruza la capa de juego.
         entrada = {
