@@ -26,8 +26,7 @@ registrarMini("vuelto", {
       ? miraPantallaHtml("MIRA LA PANTALLA · PRECIO Y PAGO")
       : (this.visual(msg, true) || miraPantallaHtml());
     $("contenido").innerHTML = panelAmplio(
-      `<p class="kicker">ARMA EL VUELTO EXACTO</p>
-      ${escena}
+      `${escena}
       <div class="vuelto-bandera"><span>LLEVAS ENTREGADO</span><b id="vuelto-total">$0</b><div id="vuelto-chips" class="vuelto-chips"></div></div>`,
       `<div class="vuelto-denominaciones">
         ${(msg.denominaciones || []).map((d) =>

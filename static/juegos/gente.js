@@ -82,8 +82,7 @@ registrarMini("gente", {
     $("contenido").innerHTML = panelAmplio(
       `<p class="kicker">${mando ? "MIRA LA PANTALLA · CONTAR GENTE" : `CONTAR GENTE · ${etiquetaRonda(msg)}`}</p>`,
       mando ? miraPantallaHtml("¿CUÁNTOS HAY DENTRO?") : this.visual(msg),
-      `<p class="pista">¿CUÁNTOS HAY DENTRO?</p>
-      ${STEPPER_HTML}
+      `${STEPPER_HTML}
       <button id="btn-responder" class="boton rojo">CONFIRMAR</button>
       <div class="mini-progreso" id="mini-progreso"></div>`,
       "respuesta-gente"

@@ -20,7 +20,7 @@ registrarMini("memoria", {
   ],
   respuesta(msg) {
     $("contenido").innerHTML = panelAmplio(
-      '<p class="kicker">TOCA LAS CASILLAS EN ORDEN (1, 2, 3…)</p>',
+      "",
       grillaMemoriaHtml(msg.grilla, msg.celdas, false, {}, []),
       '<div class="mini-progreso" id="mini-progreso"></div>',
       "respuesta-memoria"

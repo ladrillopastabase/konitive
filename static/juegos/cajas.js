@@ -169,7 +169,6 @@ function prepararRespuestaCajas() {
   detenerTimers();
   $("contenido").innerHTML = `<div class="panel">
     <p class="kicker">FASE 03 · RESPONDE</p>
-    <h2 class="panel-titulo">¿CUÁNTAS CAJAS HABÍA?</h2>
     ${STEPPER_HTML}
     <button id="btn-responder" class="boton rojo">CONFIRMAR CUENTA</button>
   </div>`;

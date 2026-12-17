@@ -44,7 +44,7 @@ RONDAS_INDIVIDUAL_DEFECTO = {
     "escritura": 3,
     "cajas": 10,
     "operaciones": 10,
-    "rastreo": 5,
+    "rastreo": 6,
     "stroop": 20,
     "triangulos": 10,
     "relojes": 10,

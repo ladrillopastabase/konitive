@@ -40,7 +40,6 @@ registrarMini("menor", {
   estimulo: (msg) => grillaMenorHtml(msg.numeros, false),
   respuesta(msg) {
     $("contenido").innerHTML = `<div class="panel panel-escena">
-      <p class="kicker">TOCA LOS NÚMEROS DE MENOR A MAYOR</p>
       ${grillaMenorHtml(msg.numeros, true)}
       <p class="menor-aviso" id="menor-aviso" aria-live="polite"></p>
       <div class="mini-progreso" id="mini-progreso"></div>

@@ -90,10 +90,9 @@ registrarMini("ppt", {
     // consigna viven en la pantalla del anfitrión. En INDIVIDUAL llegan en el
     // ppt_write y se muestran aquí mismo.
     $("contenido").innerHTML = panelAmplio(
-      '<p class="kicker">ELIGE LA MANO QUE CUMPLA LA CONSIGNA</p>',
+      "",
       mando ? miraPantallaHtml("MIRA LA PANTALLA · ELIGE TU MANO") : this.visual(msg),
-      `<p class="pista">${mando ? "ELIGE TU MANO" : "ELIGE LA MANO"}</p>
-      <div class="ppt-botones">
+      `<div class="ppt-botones">
         ${["piedra", "papel", "tijera"].map((mano) =>
           `<button type="button" class="boton ppt-opcion" data-mano="${mano}" aria-label="${mano}">${manoPixel(mano)}</button>`
         ).join("")}

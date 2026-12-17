@@ -17,7 +17,7 @@ const RONDAS_INDIVIDUAL_DEFECTO = {
   escritura: 3,
   cajas: 10,
   operaciones: 10,
-  rastreo: 5,
+  rastreo: 6,
   stroop: 20,
   triangulos: 10,
   relojes: 10,
@@ -66,13 +66,42 @@ $("btn-individual").addEventListener("click", () => {
   mostrar("pantalla-individual");
 });
 
+// Nombres de más letras que esto van con letra más chica para caber en una línea.
+const NOMBRE_LARGO = 15;
+
+// AL AZAR: marca esa cantidad de juegos elegidos al azar (y desmarca el resto).
+const cantidadAzar = { individual: 3, fiesta: 3 };
+const LISTAS_AZAR = {
+  individual: () => [listaIndividual, pintarListaIndividual],
+  fiesta: () => [listaFiesta, pintarListaFiesta],
+};
+document.addEventListener("click", (e) => {
+  const cambio = e.target.closest("[data-azar-cantidad]");
+  const elegir = e.target.closest("[data-azar]");
+  if (cambio) {
+    const modo = cambio.dataset.azarCantidad;
+    cantidadAzar[modo] = Math.min(IDS_JUEGOS.length, Math.max(1, cantidadAzar[modo] + Number(cambio.dataset.delta)));
+    $(`azar-${modo}`).textContent = cantidadAzar[modo];
+  } else if (elegir) {
+    const [lista, pintar] = LISTAS_AZAR[elegir.dataset.azar]();
+    const mezcla = [...IDS_JUEGOS];
+    for (let i = mezcla.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]];
+    }
+    lista.clear();
+    mezcla.slice(0, cantidadAzar[elegir.dataset.azar]).forEach((j) => lista.add(j));
+    pintar();
+  }
+});
+
 // Botones del selector INDIVIDUAL: filas con rondas y dificultad (como FIESTA).
 function pintarListaIndividual() {
   $("lista-individual").innerHTML = CATALOGO.map(({ id: juego, nombre, dificultades }) => {
     const activo = listaIndividual.has(juego);
     const { rondas, dificultad } = ajustesIndividual[juego];
     return `<div class="fila-juego ${activo ? "activa" : ""}" data-fila="${juego}">
-      <button type="button" class="fila-juego-nombre" data-alternar="${juego}" aria-pressed="${activo}">${escapeHtml(nombre)}</button>
+      <button type="button" class="fila-juego-nombre${nombre.length > NOMBRE_LARGO ? " largo" : ""}" data-alternar="${juego}" aria-pressed="${activo}">${escapeHtml(nombre)}</button>
       <div class="fila-juego-rondas" aria-label="Rondas de ${escapeHtml(nombre)}">
         <button type="button" data-rondas="${juego}" data-delta="-1" aria-label="Menos rondas" ${activo ? "" : "disabled"}>−</button>
         <output>${rondas}</output>
@@ -216,7 +245,7 @@ function pintarListaFiesta() {
     const activo = listaFiesta.has(juego);
     const { rondas, dificultad } = ajustesFiesta[juego];
     return `<div class="fila-juego ${activo ? "activa" : ""}" data-fila="${juego}">
-      <button type="button" class="fila-juego-nombre" data-alternar="${juego}" aria-pressed="${activo}">${escapeHtml(nombre)}</button>
+      <button type="button" class="fila-juego-nombre${nombre.length > NOMBRE_LARGO ? " largo" : ""}" data-alternar="${juego}" aria-pressed="${activo}">${escapeHtml(nombre)}</button>
       <div class="fila-juego-rondas" aria-label="Rondas de ${escapeHtml(nombre)}">
         <button type="button" data-rondas="${juego}" data-delta="-1" aria-label="Menos rondas" ${activo ? "" : "disabled"}>−</button>
         <output>${rondas}</output>

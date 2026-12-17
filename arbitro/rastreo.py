@@ -25,7 +25,7 @@ TIEMPO_IDENTIFICACION = 12.0
 PAUSA_ENTRE_RONDAS = nucleo.TIEMPO_RESULTADO
 
 # Segundos entre tapar el tablero y la primera oleada.
-PAUSA_TRAS_TAPAR = 1.2
+PAUSA_TRAS_TAPAR = 0.8
 
 
 def resumen_rastreo_individual(sala: Sala) -> dict:

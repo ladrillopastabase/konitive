@@ -499,39 +499,50 @@ input::placeholder { color: var(--tinta-tenue); }
 }
 .barra-tiempo { height: 7px; background: var(--papel-oscuro); border: 1px solid var(--tinta); margin-top: 12px; }
 .barra-tiempo > div { height: 100%; width: 100%; background: var(--rosa-tinta); transform-origin: left; }
-/* ---------- Conteo de pájaros: botones y rival en vivo ---------- */
+/* ---------- Contador +/− y rival en vivo ----------
+   Medidas fijas (no porcentajes del panel): el contador nunca crece con el
+   número. Caben 3 cifras (hasta 200) con la misma letra. Se ajusta con las
+   tres variables de .stepper. */
 .stepper {
+  --stepper-ancho: 280px;
+  --stepper-alto: clamp(58px, 14vw, 68px);
+  --stepper-boton: 50px;
   display: flex;
   align-items: stretch;
   justify-content: center;
   gap: 0;
   margin: var(--v-1) auto 0;
-  width: min(360px, 92%);
+  width: var(--stepper-ancho);
+  max-width: 100%;
+  height: var(--stepper-alto);
 }
 .stepper-boton {
-  width: clamp(44px, 12vw, 56px);
-  min-height: clamp(64px, 17vw, 88px);
+  flex: 0 0 var(--stepper-boton);
+  width: var(--stepper-boton);
+  height: 100%;
   border: var(--borde);
   background: var(--papel-oscuro);
   color: var(--tinta);
   cursor: pointer;
   font-family: var(--display);
-  font-size: clamp(22px, 6vw, 30px);
+  font-size: var(--fs-10);
   line-height: 1;
   touch-action: manipulation;
 }
 .stepper-boton:hover:not(:disabled) { background: var(--rosa); color: var(--tinta); }
 .stepper-boton:disabled { opacity: .4; cursor: default; }
 .stepper-valor {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: grid;
   place-items: center;
-  min-height: clamp(64px, 17vw, 88px);
+  overflow: hidden;
   border-top: var(--borde);
   border-bottom: var(--borde);
   background: var(--blanco);
   font-family: var(--display);
-  font-size: clamp(40px, 13vw, 68px);
+  font-size: calc(var(--stepper-alto) * .5);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 #btn-responder { max-width: 330px; margin: var(--v-2) auto 0; }
@@ -933,13 +944,17 @@ input::placeholder { color: var(--tinta-tenue); }
 }
 .selector-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; text-align: left; }
 .selector-cabecera .kicker { margin: 0; }
-.selector-acciones { display: flex; gap: 8px; }
+.selector-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* AL AZAR va aparte de TODOS / NINGUNO, tras una raya. */
+.selector-azar { display: flex; gap: 6px; margin-left: 18px; padding-left: 18px; border-left: 2px solid var(--papel-oscuro); }
+.selector-azar .fila-juego-rondas { border: var(--borde); }
 .lista-fiesta {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 8px;
 }
-.fila-juego { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: stretch; }
+/* Controles de ancho fijo: todos los nombres tienen el mismo ancho y una línea. */
+.fila-juego { display: grid; grid-template-columns: minmax(0, 1fr) 88px 84px; gap: 6px; align-items: stretch; }
 .fila-juego-nombre {
   border: var(--borde);
   background: var(--papel-claro);
@@ -951,12 +966,18 @@ input::placeholder { color: var(--tinta-tenue); }
   text-align: left;
   padding: 8px 10px;
   min-height: 44px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
+/* Nombres largos: letra chica y hasta dos líneas, sin pasar la altura de los demás. */
+.fila-juego-nombre.largo { font-size: var(--fs-3); letter-spacing: 0; line-height: 1.15; padding-block: 6px; white-space: normal; }
 .fila-juego.activa .fila-juego-nombre { background: var(--rosa); color: var(--tinta); }
 .fila-juego-rondas { display: flex; border: var(--borde); background: var(--blanco); }
 .fila-juego-rondas button {
-  width: 32px;
+  width: 28px;
+  flex: 0 0 auto;
   border: 0;
   background: var(--papel-oscuro);
   color: var(--tinta);
@@ -965,7 +986,7 @@ input::placeholder { color: var(--tinta-tenue); }
   cursor: pointer;
   touch-action: manipulation;
 }
-.fila-juego-rondas output { min-width: 2.4ch; display: grid; place-items: center; font-family: var(--display); font-size: var(--fs-9); padding: 0 4px; }
+.fila-juego-rondas output { flex: 1; min-width: 2.4ch; display: grid; place-items: center; font-family: var(--display); font-size: var(--fs-9); padding: 0 4px; }
 .fila-juego select {
   border: var(--borde);
   background: var(--blanco);
@@ -974,6 +995,7 @@ input::placeholder { color: var(--tinta-tenue); }
   font-size: var(--fs-5);
   font-weight: 700;
   padding: 0 6px;
+  min-width: 0;
 }
 .fila-juego:not(.activa) .fila-juego-rondas,
 .fila-juego:not(.activa) select { opacity: .35; }
@@ -1425,6 +1447,7 @@ input::placeholder { color: var(--tinta-tenue); }
 }
 .rastreo-casilla[class*="rastreo-entrada-"] {
   animation-duration: var(--rastreo-duracion, .3s);
+  animation-delay: var(--rastreo-retraso, 0s);
   animation-timing-function: linear;
   animation-iteration-count: 1;
   animation-fill-mode: both;
@@ -1520,9 +1543,7 @@ input::placeholder { color: var(--tinta-tenue); }
   font-weight: 700;
   letter-spacing: .1em;
 }
-.stepper-campo .stepper { width: 100%; margin-top: 4px; }
-.stepper-campo .stepper-boton { width: clamp(36px, 9vw, 48px); min-height: clamp(56px, 13vw, 76px); font-size: clamp(20px, 5vw, 26px); }
-.stepper-campo .stepper-valor { min-height: clamp(56px, 13vw, 76px); min-width: 0; font-size: clamp(32px, 9vw, 52px); }
+.stepper-campo .stepper { --stepper-ancho: 100%; --stepper-boton: 40px; margin-top: 4px; }
 .stepper-campo.activo { color: var(--rosa-tinta); }
 .stepper-campo.activo .stepper-valor { outline: 3px solid var(--rosa-borde); outline-offset: -3px; }
 
@@ -1545,20 +1566,27 @@ input::placeholder { color: var(--tinta-tenue); }
   background-size: 22px 22px;
   overflow: hidden;
 }
-/* Tamaño relativo al campo: el generador separa los números al menos un 20 %
-   en cada eje (juego/minijuegos.py), así con 18 % nunca se tocan. */
+/* Casillas cuadradas: el lado es el 18 % del alto del campo (el lado corto;
+   1cqi es el 1 % del ancho y el alto es ancho / --aspecto). El generador separa
+   los números al menos un 20 % en cada eje (juego/minijuegos.py): nunca se tocan.
+   La letra cabe holgada con 2 cifras (el máximo es 99) y va centrada. */
 .numero-menor {
+  --lado: calc(18cqi / var(--aspecto));
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 18%;
-  height: 18%;
+  width: var(--lado);
+  height: var(--lado);
+  display: grid;
+  place-items: center;
+  text-align: center;
   padding: 0;
   border: 3px solid var(--tinta);
   background: var(--blanco);
   font-family: var(--display);
-  font-size: clamp(18px, 5cqi, 40px);
+  font-size: calc(var(--lado) * .42);
   font-weight: 800;
   line-height: 1;
+  letter-spacing: 0;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -1567,7 +1595,6 @@ input::placeholder { color: var(--tinta-tenue); }
 }
 @media (max-width: 600px) {
   .campo-menor { --aspecto: 1; }
-  .numero-menor { font-size: clamp(18px, 6.8cqi, 28px); }
 }
 .numero-menor:disabled { cursor: default; }
 .numero-menor.marcado { background: var(--verde); color: var(--blanco); }
@@ -1834,8 +1861,6 @@ input::placeholder { color: var(--tinta-tenue); }
 
   /* Stroop en celular: el flash se lee y los cuatro colores se tocan sin error. */
   .panel-escena .stroop-palabra { font-size: clamp(48px, 16vw, 84px); }
-  .stroop-oculto b { font-size: clamp(20px, 6vw, 30px); }
-  .stroop-oculto span { font-size: var(--fs-6); }
   .stroop-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .stroop-opcion { min-height: 56px; font-size: var(--fs-8); }
 }
@@ -1955,6 +1980,8 @@ input::placeholder { color: var(--tinta-tenue); }
   }
   .mira-pantalla span { display: none; }
 }
+/* STROOP: mientras se elige, la palabra ya se borró y queda solo un «?» grande. */
+.mira-pantalla.stroop-oculto b { font-family: var(--display); font-size: clamp(56px, 14vh, 140px); letter-spacing: 0; }
 .panel-amplio.pantalla-espectadora .amplio-abajo .pista {
   font-family: var(--display);
   font-size: clamp(18px, 5vw, 30px);
@@ -2025,7 +2052,7 @@ input::placeholder { color: var(--tinta-tenue); }
   }
   .panel-amplio .stroop-palabra { font-size: clamp(40px, min(13cqi, 32cqh), 170px); }
   .respuesta-stroop .stroop-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .respuesta-stroop .stroop-opcion { min-height: clamp(80px, 16vh, 140px); font-size: clamp(18px, 3vh, 28px); }
+  .respuesta-stroop .stroop-opcion { min-height: clamp(80px, 16vh, 140px); padding-inline: 6px; font-size: clamp(15px, 2.2vh, 22px); }
   .panel-amplio .frase-silabas { font-size: clamp(24px, min(6cqi, 13cqh), 72px); max-width: 100%; }
   .panel-amplio .relojes { gap: 4cqi; }
   .panel-amplio .relojes .reloj-svg { width: min(36cqi, 68cqh); }

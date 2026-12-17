@@ -25,12 +25,11 @@ registrarMini("stroop", {
     // La palabra ya se borró: no se recupera del _show aunque el cliente lo
     // haya guardado. El aviso no revela la tinta ni lo que decía la palabra.
     $("contenido").innerHTML = panelAmplio(
-      `<p class="kicker">ELIGE EL COLOR DE LA TINTA</p>`,
+      "",
       mando
         ? miraPantallaHtml("MIRA LA PANTALLA · ELIGE LA TINTA")
-        : `<div class="mira-pantalla stroop-oculto"><b>¿DE QUÉ COLOR ERA LA TINTA?</b><span>La palabra ya se borró · responde de memoria</span></div>`,
-      `<p class="pista">ELIGE LA TINTA</p>
-      <div class="stroop-botones">
+        : `<div class="mira-pantalla stroop-oculto"><b>?</b></div>`,
+      `<div class="stroop-botones">
         ${["rojo", "azul", "verde", "amarillo"].map((color) =>
           `<button type="button" class="boton stroop-opcion" data-color="${color}">${color.toUpperCase()}</button>`
         ).join("")}

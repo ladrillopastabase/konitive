@@ -53,7 +53,6 @@ function mostrarPajaros(msg) {
   $("contenido").innerHTML = `<div class="panel ${esMando ? "" : "panel-amplio"}">
     <div class="amplio-arriba">
       <p class="kicker">FASE 01 · OBSERVA</p>
-      <h2 class="panel-titulo">¿CUÁNTOS HAY?</h2>
     </div>
     ${esMando
       ? '<div style="text-align:center;margin:2vh 0;color:var(--tinta-suave)">LOS HÁMSTERS APARECEN EN LA PANTALLA DEL ANFITRIÓN</div>'

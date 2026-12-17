@@ -114,28 +114,30 @@ class CatSpawner:
 RONDAS_RASTREO = 6
 NIVEL_ORDEN = ("facil", "normal", "dificil", "experto")
 
-# observación y movimiento en segundos; animación es lo que tarda cada oleada
-# en deslizarse (a velocidad constante). Tras ella, el que entró se ve un
-# momento: intervalo >= animación + PAUSA_MINIMA_RASTREO. «salidas» es el
-# máximo de hámsters que salen (y vuelven) en la ronda.
-PAUSA_MINIMA_RASTREO = 0.5
+# observación y movimiento en segundos. «animacion» es lo que tarda un paso de
+# casilla; cada oleada son PASOS_OLEADA pasos (el que entra se acerca, empuja,
+# el que sale se aleja: static/juegos/rastreo.js), así que
+# intervalo >= PASOS_OLEADA × animación + PAUSA_MINIMA_RASTREO.
+# «salidas» es el máximo de hámsters que salen (y vuelven) en la ronda.
+PASOS_OLEADA = 3
+PAUSA_MINIMA_RASTREO = 0.15
 OLEADAS_MINIMAS = 7
 NIVELES = {
     "facil": {
-        "observacion": 3.0, "movimiento": 13.0, "entradas": 7,
-        "intervalo": 1.8, "animacion": 1.2, "salidas": 1,
+        "observacion": 3.0, "movimiento": 10.0, "entradas": 7,
+        "intervalo": 1.4, "animacion": 0.41, "salidas": 1,
     },
     "normal": {
-        "observacion": 2.5, "movimiento": 13.0, "entradas": 8,
-        "intervalo": 1.6, "animacion": 1.1, "salidas": 1,
+        "observacion": 2.5, "movimiento": 10.0, "entradas": 8,
+        "intervalo": 1.25, "animacion": 0.36, "salidas": 1,
     },
     "dificil": {
-        "observacion": 2.0, "movimiento": 15.0, "entradas": 10,
-        "intervalo": 1.5, "animacion": 1.0, "salidas": 2,
+        "observacion": 2.0, "movimiento": 11.0, "entradas": 10,
+        "intervalo": 1.1, "animacion": 0.31, "salidas": 2,
     },
     "experto": {
-        "observacion": 1.5, "movimiento": 17.0, "entradas": 12,
-        "intervalo": 1.4, "animacion": 0.9, "salidas": 2,
+        "observacion": 1.5, "movimiento": 12.0, "entradas": 12,
+        "intervalo": 1.0, "animacion": 0.28, "salidas": 2,
     },
 }
 EXTRA_MAXIMO = 4  # rondas más allá de experto que siguen endureciendo

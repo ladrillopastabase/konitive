@@ -75,6 +75,14 @@
             <div class="selector-acciones">
               <button id="btn-todos" class="boton contorno chico" type="button">TODOS</button>
               <button id="btn-ninguno" class="boton contorno chico" type="button">NINGUNO</button>
+              <div class="selector-azar">
+                <div class="fila-juego-rondas" aria-label="Cantidad de juegos al azar">
+                  <button type="button" data-azar-cantidad="individual" data-delta="-1" aria-label="Menos juegos">−</button>
+                  <output id="azar-individual">3</output>
+                  <button type="button" data-azar-cantidad="individual" data-delta="1" aria-label="Más juegos">+</button>
+                </div>
+                <button class="boton contorno chico" type="button" data-azar="individual">AL AZAR</button>
+              </div>
             </div>
           </div>
           <div class="lista-fiesta" id="lista-individual"></div>
@@ -137,6 +145,14 @@
               <div class="selector-acciones">
                 <button id="btn-fiesta-todos" class="boton contorno chico" type="button">TODOS</button>
                 <button id="btn-fiesta-ninguno" class="boton contorno chico" type="button">NINGUNO</button>
+                <div class="selector-azar">
+                  <div class="fila-juego-rondas" aria-label="Cantidad de juegos al azar">
+                    <button type="button" data-azar-cantidad="fiesta" data-delta="-1" aria-label="Menos juegos">−</button>
+                    <output id="azar-fiesta">3</output>
+                    <button type="button" data-azar-cantidad="fiesta" data-delta="1" aria-label="Más juegos">+</button>
+                  </div>
+                  <button class="boton contorno chico" type="button" data-azar="fiesta">AL AZAR</button>
+                </div>
               </div>
             </div>
             <div class="lista-fiesta" id="lista-fiesta"></div>

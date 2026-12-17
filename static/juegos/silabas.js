@@ -10,8 +10,7 @@ registrarMini("silabas", {
     $("contenido").innerHTML = panelAmplio(
       `<p class="kicker">${mando ? "MIRA LA PANTALLA · CUENTA SÍLABAS" : `CONTAR SÍLABAS · ${etiquetaRonda(msg)}`}</p>`,
       (mando ? "" : this.visual(msg)) || miraPantallaHtml(),
-      `<p class="pista">${mando ? "MARCA EL TOTAL" : "CUENTA SÍLABAS"}</p>
-      ${STEPPER_HTML}
+      `${STEPPER_HTML}
       <button id="btn-responder" class="boton rojo">CONFIRMAR</button>
       <div class="mini-progreso" id="mini-progreso"></div>`,
       "respuesta-silabas"

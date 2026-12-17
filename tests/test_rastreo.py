@@ -113,7 +113,8 @@ def probar_cuatro_niveles_con_parametros_independientes():
     assert NIVELES["facil"]["animacion"] > NIVELES["experto"]["animacion"]
     for parametros in NIVELES.values():
         assert parametros["entradas"] * parametros["intervalo"] <= parametros["movimiento"]
-        assert parametros["intervalo"] >= parametros["animacion"] + 0.5
+        from juego.rastreo import PASOS_OLEADA, PAUSA_MINIMA_RASTREO
+        assert parametros["intervalo"] >= round(PASOS_OLEADA * parametros["animacion"] + PAUSA_MINIMA_RASTREO, 2)
         assert parametros["entradas"] >= 7 and parametros["observacion"] <= 3
 
 def probar_nivel_para_ronda_escala_y_top():
